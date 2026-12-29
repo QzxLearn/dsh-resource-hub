@@ -1,0 +1,13 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="rh_icon_grad" x1="6" y1="5" x2="30" y2="31" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2F6FED"/>
+      <stop offset="1" stop-color="#1B9A8A"/>
+    </linearGradient>
+  </defs>
+  <circle cx="15.5" cy="15.5" r="10.2" stroke="url(#rh_icon_grad)" stroke-width="2.8"/>
+  <path d="M23.4 23.4L31 31" stroke="url(#rh_icon_grad)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M10.4 11.6H20.6" stroke="#2F6FED" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M10.4 15.5H18.4" stroke="#1B9A8A" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M10.4 19.4H15.6" stroke="#2F6FED" stroke-width="2.2" stroke-linecap="round" opacity="0.78"/>
+</svg>

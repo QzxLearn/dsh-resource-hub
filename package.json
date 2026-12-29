@@ -1,0 +1,65 @@
+{
+  "name": "dsh-resource-hub",
+  "version": "0.3.3",
+  "type": "module",
+  "license": "MIT",
+  "author": "QzxLearn",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QzxLearn/dsh-resource-hub.git"
+  },
+  "homepage": "https://github.com/QzxLearn/dsh-resource-hub#readme",
+  "bugs": {
+    "url": "https://github.com/QzxLearn/dsh-resource-hub/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "resource-hub",
+    "resource-search",
+    "catalog"
+  ],
+  "main": "./host-v033.js",
+  "description": "ResourceHub: live source status/switches plus conversation-driven resource search for DSH.",
+  "scripts": {
+    "test": "node tests/core.test.mjs && node tests/smoke.cjs",
+    "build:catalog": "node scripts/build-catalog.mjs"
+  },
+  "exports": {
+    ".": "./host-v033.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "host-v033.js",
+    "core-v033.js",
+    "client.js",
+    "data",
+    "scripts",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "docs",
+    "tests"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  }
+}

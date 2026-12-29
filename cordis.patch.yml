@@ -1,0 +1,3 @@
+- insert:
+    - id: resource-hub
+      name: 'dsh-resource-hub'

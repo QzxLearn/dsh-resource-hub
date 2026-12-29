@@ -1,0 +1,2350 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-29T06:49:18.354Z",
+  "provenance": {
+    "primary": [
+      "fmhy/edit docs/gaming.md + downloading.md",
+      "privateersclub/wiki docs/download.md"
+    ],
+    "crossChecked": [
+      "dwongdev/THE-OMEGATHREAD README.md",
+      "banzoxOG/pirat README.md",
+      "privateersclub/wiki docs/software.md + useful.md",
+      "fmhy/edit docs/non-english.md"
+    ],
+    "snapshots": [
+      {
+        "file": "fmhy-gaming.md",
+        "url": "https://raw.githubusercontent.com/fmhy/edit/main/docs/gaming.md",
+        "bytes": 111967,
+        "sha256": "2aaafc4cd4564f21f415aea4c9dbb3cecfc04f758eaf100e455234d8211dd945"
+      },
+      {
+        "file": "fmhy-downloading.md",
+        "url": "https://raw.githubusercontent.com/fmhy/edit/main/docs/downloading.md",
+        "bytes": 19178,
+        "sha256": "c95ad59c16d940d0a9298c9cddcb6d49a7229977090b9cde07cf1af176d72c0e"
+      },
+      {
+        "file": "privateers-download.md",
+        "url": "https://raw.githubusercontent.com/privateersclub/wiki/master/docs/download.md",
+        "bytes": 5028,
+        "sha256": "1cd457504afcbf48450f7f6f4473d4871a08637ed322ad49dec6ccb4150e3285"
+      },
+      {
+        "file": "privateers-software.md",
+        "url": "https://raw.githubusercontent.com/privateersclub/wiki/master/docs/software.md",
+        "bytes": 2260,
+        "sha256": "00545f5fb40c83075eac854a924532dcef3993f35daa8550fbc0d41da2a5417a"
+      },
+      {
+        "file": "privateers-useful.md",
+        "url": "https://raw.githubusercontent.com/privateersclub/wiki/master/docs/useful.md",
+        "bytes": 7266,
+        "sha256": "8891cb83d79056487eb6f61c006288f6b848ea39b00912c699aae41a456ee1d6"
+      },
+      {
+        "file": "fmhy-non-english.md",
+        "url": "https://raw.githubusercontent.com/fmhy/edit/main/docs/non-english.md",
+        "bytes": 111493,
+        "sha256": "5e5963291221b2f58483768de1ce12a2f89e73bee2f02cc11d44ec88898a4e08"
+      },
+      {
+        "file": "omegathread.md",
+        "url": "https://raw.githubusercontent.com/dwongdev/THE-OMEGATHREAD/main/README.md",
+        "bytes": 7931,
+        "sha256": "9488c968ac0d9ca74d23df7ed3765ac6369c54cdfae37d69a90d7990967b00c0"
+      },
+      {
+        "file": "pirat-banzox.md",
+        "url": "https://raw.githubusercontent.com/banzoxOG/pirat/main/README.md",
+        "bytes": 25155,
+        "sha256": "6d51e76fe27919827f367d2f94cf317379f9354aa8a836a458ae0b753814691d"
+      },
+      {
+        "file": "fmhy-torrenting.md",
+        "url": "https://raw.githubusercontent.com/fmhy/edit/main/docs/torrenting.md",
+        "bytes": 13113,
+        "sha256": "e882adaf1e3023093c16279c7a8e3997c30a8ee8677b050cb416214a89926056"
+      }
+    ],
+    "blockedCount": 12
+  },
+  "counts": {
+    "top": 7,
+    "more": 83,
+    "total": 90
+  },
+  "top": [
+    {
+      "id": "csrin",
+      "name": "CS.RIN.RU",
+      "domain": "cs.rin.ru",
+      "url": "https://cs.rin.ru/forum",
+      "tier": "top",
+      "priority": 1,
+      "icon": "chat",
+      "kind": "forum",
+      "categories": [
+        "games",
+        "forum",
+        "patches"
+      ],
+      "requiresLogin": true,
+      "starred": true,
+      "role": "游戏补丁、资源帖与版本讨论",
+      "roleEn": "Game patches, resource topics and version discussion",
+      "searchUrl": "https://cs.rin.ru/forum/search.php?keywords={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Download / Sign-Up / PW: cs.rin.ru / csrin.org / .onion",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "lrepacks",
+      "name": "LRepacks",
+      "domain": "lrepacks.net",
+      "url": "https://lrepacks.net",
+      "tier": "top",
+      "priority": 2,
+      "icon": "window",
+      "kind": "software",
+      "categories": [
+        "software",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "软件 RePack 与便携版",
+      "roleEn": "Software RePacks and portable builds",
+      "searchUrl": "https://lrepacks.net/?do=search&subaction=search&story={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Avoid Redirects / Use Adblock",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "soft98",
+      "name": "Soft98",
+      "domain": "soft98.ir",
+      "url": "https://soft98.ir",
+      "tier": "top",
+      "priority": 3,
+      "icon": "window",
+      "kind": "software",
+      "categories": [
+        "software",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "波斯语软件下载站，软件覆盖面广",
+      "roleEn": "Persian software download site with broad coverage",
+      "searchUrl": "https://soft98.ir/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Use Translator",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "worldofpcgames",
+      "name": "World of PC Games",
+      "domain": "worldofpcgames.com",
+      "url": "https://worldofpcgames.com",
+      "tier": "top",
+      "priority": 4,
+      "icon": "stack",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "software",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "PC 游戏与软件资源；可直接抓取搜索页",
+      "roleEn": "PC games and software; search page is directly readable",
+      "searchUrl": "https://worldofpcgames.com/?s={q}",
+      "searchable": true,
+      "adapter": "worldofpcgames",
+      "description": "",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "repacklab",
+      "name": "Repacklab",
+      "domain": "repacklab.com",
+      "url": "https://repacklab.com",
+      "tier": "top",
+      "priority": 5,
+      "icon": "stack",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "software",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "预激活重打包，游戏与软件；可直接抓取搜索页",
+      "roleEn": "Pre-activated repacks for games and software; search page is directly readable",
+      "searchUrl": "https://repacklab.com/?s={q}",
+      "searchable": true,
+      "adapter": "repacklab",
+      "description": "NSFW games",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "gogrevived",
+      "name": "GOG Revived",
+      "domain": "gog-rev.com",
+      "url": "https://gog-rev.com",
+      "tier": "top",
+      "priority": 6,
+      "icon": "stack",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "GOG 游戏离线包与更新",
+      "roleEn": "GOG game offline installers and updates",
+      "searchUrl": "https://gog-rev.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Download / Torrent / GOG Games Only / Discord",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "onlinefix",
+      "name": "Online Fix",
+      "domain": "online-fix.me",
+      "url": "https://online-fix.me",
+      "tier": "top",
+      "priority": 7,
+      "icon": "stack",
+      "kind": "fix",
+      "categories": [
+        "games",
+        "multiplayer"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "联机游戏修复与整合资源",
+      "roleEn": "Multiplayer fixes and bundled game releases",
+      "searchUrl": "https://online-fix.me/index.php?do=search&subaction=search&story={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Download / Torrent / Multiplayer / PW: online-fix.me / Use Translator / Telegram / Discord",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "id": "ankergames-ankergames-net",
+      "name": "AnkerGames",
+      "domain": "ankergames.net",
+      "url": "https://ankergames.net",
+      "tier": "more",
+      "priority": 100,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "- Download / Torrent (Sign-Up, 7 Monthly) / Pre-Installed / Launcher / Fluxer / Subreddit / Discord",
+      "roleEn": "",
+      "searchUrl": "https://ankergames.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Download / Torrent (Sign-Up, 7 Monthly) / Pre-Installed / Launcher / Fluxer / Subreddit / Discord",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "elamigos-elamigos-site",
+      "name": "ElAmigos",
+      "domain": "elamigos.site",
+      "url": "https://elamigos.site",
+      "tier": "more",
+      "priority": 101,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "Use GLOAD's or Ova Games'",
+      "roleEn": "",
+      "searchUrl": "https://elamigos.site/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Use GLOAD's or Ova Games'",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "kaoskrew-kaoskrew-org",
+      "name": "KaOsKrew",
+      "domain": "kaoskrew.org",
+      "url": "https://kaoskrew.org",
+      "tier": "more",
+      "priority": 102,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "- Download / Redirect Bypass / Discord",
+      "roleEn": "",
+      "searchUrl": "https://kaoskrew.org/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Download / Redirect Bypass / Discord",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "steamgg-steamgg-net",
+      "name": "SteamGG",
+      "domain": "steamgg.net",
+      "url": "https://steamgg.net",
+      "tier": "more",
+      "priority": 103,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "Download / Pre-Installed / Subreddit / Discord",
+      "roleEn": "",
+      "searchUrl": "https://steamgg.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / Pre-Installed / Subreddit / Discord",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "steamunderground-steamunderground-n",
+      "name": "SteamUnderground",
+      "domain": "steamunderground.net",
+      "url": "https://steamunderground.net",
+      "tier": "more",
+      "priority": 104,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "- Download / Pre-Installed / Discord",
+      "roleEn": "",
+      "searchUrl": "https://steamunderground.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Download / Pre-Installed / Discord",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "astralgames-astralgames-net",
+      "name": "AstralGames",
+      "domain": "astralgames.net",
+      "url": "https://astralgames.net",
+      "tier": "more",
+      "priority": 105,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "- Download / Pre-Installed / Achievements / Subreddit / Fluxer / Discord",
+      "roleEn": "",
+      "searchUrl": "https://astralgames.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Download / Pre-Installed / Achievements / Subreddit / Fluxer / Discord",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "astralgames-astral-games-xyz",
+      "name": "AstralGames",
+      "domain": "astral-games.xyz",
+      "url": "https://astral-games.xyz",
+      "tier": "more",
+      "priority": 106,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "资源站（由聚合目录收录）",
+      "roleEn": "",
+      "searchUrl": "https://astral-games.xyz/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "game-bounty-gamebounty-world",
+      "name": "Game Bounty",
+      "domain": "gamebounty.world",
+      "url": "https://gamebounty.world",
+      "tier": "more",
+      "priority": 107,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "资源站（由聚合目录收录）",
+      "roleEn": "",
+      "searchUrl": "https://gamebounty.world/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "gamebounty-gamebounty-st",
+      "name": "GameBounty",
+      "domain": "gamebounty.st",
+      "url": "https://gamebounty.st",
+      "tier": "more",
+      "priority": 108,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "- Download / Pre-installed / Achievements / Discord",
+      "roleEn": "",
+      "searchUrl": "https://gamebounty.st/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Download / Pre-installed / Achievements / Discord",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "kryoto-kryo-to",
+      "name": "Kryoto",
+      "domain": "kryo.to",
+      "url": "https://kryo.to",
+      "tier": "more",
+      "priority": 109,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "- Download / Pre-Installed / Launcher / Fluxer / Subreddit",
+      "roleEn": "",
+      "searchUrl": "https://kryo.to/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Download / Pre-Installed / Launcher / Fluxer / Subreddit",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "mobilism-forum-mobilism-org",
+      "name": "Mobilism",
+      "domain": "forum.mobilism.org",
+      "url": "https://forum.mobilism.org",
+      "tier": "more",
+      "priority": 110,
+      "icon": "window",
+      "kind": "software",
+      "categories": [
+        "software",
+        "ddl"
+      ],
+      "requiresLogin": true,
+      "starred": true,
+      "role": "- Requires Sign-Up / User Ranks",
+      "roleEn": "",
+      "searchUrl": "https://forum.mobilism.org/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Requires Sign-Up / User Ranks",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "nsane-forums-nsaneforums-com",
+      "name": "Nsane Forums",
+      "domain": "nsaneforums.com",
+      "url": "https://www.nsaneforums.com",
+      "tier": "more",
+      "priority": 111,
+      "icon": "window",
+      "kind": "software",
+      "categories": [
+        "software",
+        "ddl"
+      ],
+      "requiresLogin": true,
+      "starred": true,
+      "role": "- Requires Sign-Up",
+      "roleEn": "",
+      "searchUrl": "https://www.nsaneforums.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Requires Sign-Up",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "torrminatorr-forum-torrminatorr",
+      "name": "Torrminatorr",
+      "domain": "forum.torrminatorr.com",
+      "url": "https://forum.torrminatorr.com",
+      "tier": "more",
+      "priority": 112,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": true,
+      "starred": true,
+      "role": "- Download / Forum / Requires Sign-Up",
+      "roleEn": "",
+      "searchUrl": "https://forum.torrminatorr.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "- Download / Forum / Requires Sign-Up",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "zeigames-zeigames-com",
+      "name": "ZeiGames",
+      "domain": "zeigames.com",
+      "url": "https://zeigames.com",
+      "tier": "more",
+      "priority": 113,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": true,
+      "role": "or RexaGames - Download / Pre-Installed / Multiplayer / Discord",
+      "roleEn": "",
+      "searchUrl": "https://zeigames.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "or RexaGames - Download / Pre-Installed / Multiplayer / Discord",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "software-library-ms-dos-games-archive-org",
+      "name": "Software Library: MS-DOS Games",
+      "domain": "archive.org",
+      "url": "https://archive.org/details/softwarelibrary_msdos_games?and[]=mediatype%3A%22software%22",
+      "tier": "more",
+      "priority": 114,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Old games",
+      "roleEn": "",
+      "searchUrl": "https://archive.org/search?query={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Old games",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "appnetica-appnetica-com",
+      "name": "appnetica",
+      "domain": "appnetica.com",
+      "url": "https://appnetica.com",
+      "tier": "more",
+      "priority": 115,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download / Torrent / Pre-Installed / GOG Games / Use Translator / Telegram",
+      "roleEn": "",
+      "searchUrl": "https://appnetica.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / Torrent / Pre-Installed / GOG Games / Use Translator / Telegram",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "gload-gload-to",
+      "name": "GLoad",
+      "domain": "gload.to",
+      "url": "https://gload.to",
+      "tier": "more",
+      "priority": 116,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download / Use Translator",
+      "roleEn": "",
+      "searchUrl": "https://gload.to/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / Use Translator",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "m4ckd0ge-repacks-m4ckd0ge-repacks-s",
+      "name": "M4CKD0GE Repacks",
+      "domain": "m4ckd0ge-repacks.site",
+      "url": "https://m4ckd0ge-repacks.site",
+      "tier": "more",
+      "priority": 117,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download / Discord",
+      "roleEn": "",
+      "searchUrl": "https://m4ckd0ge-repacks.site/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / Discord",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "rutor-rutor-info",
+      "name": "Rutor",
+      "domain": "rutor.info",
+      "url": "http://rutor.info/games",
+      "tier": "more",
+      "priority": 118,
+      "icon": "search",
+      "kind": "torrent",
+      "categories": [
+        "games",
+        "torrents"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "/ Translator",
+      "roleEn": "",
+      "searchUrl": "https://rutor.info/search/{q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "/ Translator",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "scnlog-scnlog-me",
+      "name": "SCNLOG",
+      "domain": "scnlog.me",
+      "url": "https://scnlog.me",
+      "tier": "more",
+      "priority": 119,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl",
+        "games"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Video / Audio / ROMs / Books",
+      "roleEn": "",
+      "searchUrl": "https://scnlog.me/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Video / Audio / ROMs / Books",
+      "sources": [
+        "fmhy-downloading.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "steamora-steamora-net",
+      "name": "SteamOra",
+      "domain": "steamora.net",
+      "url": "https://steamora.net",
+      "tier": "more",
+      "priority": 120,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download / Pre-Installed / Discord",
+      "roleEn": "",
+      "searchUrl": "https://steamora.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / Pre-Installed / Discord",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "triahgames-triahgames-com",
+      "name": "TriahGames",
+      "domain": "triahgames.com",
+      "url": "https://triahgames.com",
+      "tier": "more",
+      "priority": 121,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download / PW: www.triahgames.com / Discord",
+      "roleEn": "",
+      "searchUrl": "https://triahgames.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / PW: www.triahgames.com / Discord",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "vhstape-vhstaperepacks-com",
+      "name": "VHSTaPE",
+      "domain": "vhstaperepacks.com",
+      "url": "https://vhstaperepacks.com",
+      "tier": "more",
+      "priority": 122,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "or Stevv Game - Download / Discord",
+      "roleEn": "",
+      "searchUrl": "https://vhstaperepacks.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "or Stevv Game - Download / Discord",
+      "sources": [
+        "fmhy-gaming.md",
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "1ddl-1ddl-org",
+      "name": "1DDL",
+      "domain": "1ddl.org",
+      "url": "https://1ddl.org",
+      "tier": "more",
+      "priority": 123,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Audio / Books / Comics / Magazines",
+      "roleEn": "",
+      "searchUrl": "https://1ddl.org/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Audio / Books / Comics / Magazines",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "adithd-adit-hd-com",
+      "name": "AditHD",
+      "domain": "adit-hd.com",
+      "url": "https://www.adit-hd.com",
+      "tier": "more",
+      "priority": 124,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Video / Audio / Books",
+      "roleEn": "",
+      "searchUrl": "https://www.adit-hd.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Video / Audio / Books",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "appcake-iphonecake-com",
+      "name": "AppCake",
+      "domain": "iphonecake.com",
+      "url": "https://iphonecake.com/index.php?device=0&p=1&c=8",
+      "tier": "more",
+      "priority": 125,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "macOS & iOS",
+      "roleEn": "",
+      "searchUrl": "https://iphonecake.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "macOS & iOS",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "appked-macbed-com",
+      "name": "AppKed",
+      "domain": "macbed.com",
+      "url": "https://www.macbed.com/games",
+      "tier": "more",
+      "priority": 126,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "macOS games & apps",
+      "roleEn": "",
+      "searchUrl": "https://www.macbed.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "macOS games & apps",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "arkona-arkona-dev",
+      "name": "Arkona",
+      "domain": "arkona.dev",
+      "url": "https://arkona.dev",
+      "tier": "more",
+      "priority": 127,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download",
+      "roleEn": "",
+      "searchUrl": "https://arkona.dev/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "atopgames-atopgames-com",
+      "name": "AtopGames",
+      "domain": "atopgames.com",
+      "url": "https://atopgames.com",
+      "tier": "more",
+      "priority": 128,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Indie games",
+      "roleEn": "",
+      "searchUrl": "https://atopgames.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Indie games",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "cg-gamespc-cg-gamespc-com",
+      "name": "CG-gamesPC",
+      "domain": "cg-gamespc.com",
+      "url": "https://www.cg-gamespc.com",
+      "tier": "more",
+      "priority": 129,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "资源站（由聚合目录收录）",
+      "roleEn": "",
+      "searchUrl": "https://www.cg-gamespc.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "cmacked-cmacked-com",
+      "name": "Cmacked",
+      "domain": "cmacked.com",
+      "url": "https://cmacked.com",
+      "tier": "more",
+      "priority": 130,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "macOS games & apps",
+      "roleEn": "",
+      "searchUrl": "https://cmacked.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "macOS games & apps",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "cpg-repacks-cpgrepacks-site",
+      "name": "CPG Repacks",
+      "domain": "cpgrepacks.site",
+      "url": "https://cpgrepacks.site",
+      "tier": "more",
+      "priority": 131,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "NSFW anime games",
+      "roleEn": "",
+      "searchUrl": "https://cpgrepacks.site/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "NSFW anime games",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "cracked-games-cracked-games-org",
+      "name": "Cracked-Games",
+      "domain": "cracked-games.org",
+      "url": "https://cracked-games.org",
+      "tier": "more",
+      "priority": 132,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download / Use Adblock / Discord",
+      "roleEn": "",
+      "searchUrl": "https://cracked-games.org/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / Use Adblock / Discord",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "dos-games-archive-dosgamesarchive-co",
+      "name": "DOS Games Archive",
+      "domain": "dosgamesarchive.com",
+      "url": "https://www.dosgamesarchive.com/games?b=downloads",
+      "tier": "more",
+      "priority": 133,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "MS-DOS Games",
+      "roleEn": "",
+      "searchUrl": "https://www.dosgamesarchive.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "MS-DOS Games",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "downloadha-downloadha-com",
+      "name": "DownloadHa",
+      "domain": "downloadha.com",
+      "url": "https://www.downloadha.com",
+      "tier": "more",
+      "priority": 134,
+      "icon": "window",
+      "kind": "software",
+      "categories": [
+        "software",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Use Translator",
+      "roleEn": "",
+      "searchUrl": "https://www.downloadha.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Use Translator",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "downturk-downturk-net",
+      "name": "downTURK",
+      "domain": "downturk.net",
+      "url": "https://www.downturk.net",
+      "tier": "more",
+      "priority": 135,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Audio / Books",
+      "roleEn": "",
+      "searchUrl": "https://www.downturk.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Audio / Books",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "elenemigos-elenemigos-com",
+      "name": "ElEnemigos",
+      "domain": "elenemigos.com",
+      "url": "https://elenemigos.com",
+      "tier": "more",
+      "priority": 136,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download / PW: elenemigos.com / Use Translator / Telegram",
+      "roleEn": "",
+      "searchUrl": "https://elenemigos.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / PW: elenemigos.com / Use Translator / Telegram",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "f95zone-f95zone-to",
+      "name": "F95zone",
+      "domain": "f95zone.to",
+      "url": "https://f95zone.to",
+      "tier": "more",
+      "priority": 137,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": true,
+      "starred": false,
+      "role": "NSFW games / Account required",
+      "roleEn": "",
+      "searchUrl": "https://f95zone.to/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "NSFW games / Account required",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "freetogame-freetogame-com",
+      "name": "FreeToGame",
+      "domain": "freetogame.com",
+      "url": "https://www.freetogame.com/games",
+      "tier": "more",
+      "priority": 138,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "or Acid Play - F2P Games / Trackers",
+      "roleEn": "",
+      "searchUrl": "https://www.freetogame.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "or Acid Play - F2P Games / Trackers",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "g4u-g4u-to",
+      "name": "g4u",
+      "domain": "g4u.to",
+      "url": "https://g4u.to",
+      "tier": "more",
+      "priority": 139,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download / PW: 404",
+      "roleEn": "",
+      "searchUrl": "https://g4u.to/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / PW: 404",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "gamdie-gamdie-com",
+      "name": "Gamdie",
+      "domain": "gamdie.com",
+      "url": "https://gamdie.com",
+      "tier": "more",
+      "priority": 140,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Indie games",
+      "roleEn": "",
+      "searchUrl": "https://gamdie.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Indie games",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "gamedrive-gamedrive-org",
+      "name": "GameDrive",
+      "domain": "gamedrive.org",
+      "url": "https://gamedrive.org",
+      "tier": "more",
+      "priority": 141,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "资源站（由聚合目录收录）",
+      "roleEn": "",
+      "searchUrl": "https://gamedrive.org/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "gamepcfull-gamepcfull-com",
+      "name": "GamePCFull",
+      "domain": "gamepcfull.com",
+      "url": "https://gamepcfull.com",
+      "tier": "more",
+      "priority": 142,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download",
+      "roleEn": "",
+      "searchUrl": "https://gamepcfull.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "ghost-releases-ghostreleases-com",
+      "name": "Ghost Releases",
+      "domain": "ghostreleases.com",
+      "url": "https://ghostreleases.com",
+      "tier": "more",
+      "priority": 143,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download",
+      "roleEn": "",
+      "searchUrl": "https://ghostreleases.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "gog-archive-gog-squid-wtf",
+      "name": "GOG Archive",
+      "domain": "gog.squid.wtf",
+      "url": "https://gog.squid.wtf",
+      "tier": "more",
+      "priority": 144,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "or FreeGOGPCGames / Hash Note - Torrent / GOG Games Archives",
+      "roleEn": "",
+      "searchUrl": "https://gog.squid.wtf/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "or FreeGOGPCGames / Hash Note - Torrent / GOG Games Archives",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "icequeens-portables-game-box-win",
+      "name": "IceQueens Portables",
+      "domain": "game-box.win",
+      "url": "https://game-box.win",
+      "tier": "more",
+      "priority": 145,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Torrent / Download / Portables",
+      "roleEn": "",
+      "searchUrl": "https://game-box.win/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Torrent / Download / Portables",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "kapitalsin-kapitalsin-com",
+      "name": "KAPITALSIN",
+      "domain": "kapitalsin.com",
+      "url": "https://kapitalsin.com/forum",
+      "tier": "more",
+      "priority": 146,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Game repacks forum (occasionally",
+      "roleEn": "",
+      "searchUrl": "https://kapitalsin.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Game repacks forum (occasionally",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "katz-ddl-katzddl-net",
+      "name": "Katz DDL",
+      "domain": "katzddl.net",
+      "url": "https://katzddl.net",
+      "tier": "more",
+      "priority": 147,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Audio / Books / NSFW",
+      "roleEn": "",
+      "searchUrl": "https://katzddl.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Audio / Books / NSFW",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "klisza-klisza-uk",
+      "name": "Klisza",
+      "domain": "klisza.uk",
+      "url": "https://klisza.uk",
+      "tier": "more",
+      "priority": 148,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download / ROM Repacks",
+      "roleEn": "",
+      "searchUrl": "https://klisza.uk/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / ROM Repacks",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "leechinghell-leechinghell-pw",
+      "name": "Leechinghell",
+      "domain": "leechinghell.pw",
+      "url": "http://www.leechinghell.pw",
+      "tier": "more",
+      "priority": 149,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "LAN multiplayer games",
+      "roleEn": "",
+      "searchUrl": "http://www.leechinghell.pw/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "LAN multiplayer games",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "mac-torrents-torrentmac-net",
+      "name": "Mac Torrents",
+      "domain": "torrentmac.net",
+      "url": "https://www.torrentmac.net/category/games",
+      "tier": "more",
+      "priority": 150,
+      "icon": "search",
+      "kind": "torrent",
+      "categories": [
+        "games",
+        "torrents"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "macOS games & apps",
+      "roleEn": "",
+      "searchUrl": "https://www.torrentmac.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "macOS games & apps",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "masquerade-repacks-web-archive-org",
+      "name": "Masquerade Repacks",
+      "domain": "web.archive.org",
+      "url": "https://web.archive.org/web/20220616203326/https://masquerade.site",
+      "tier": "more",
+      "priority": 151,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "资源站（由聚合目录收录）",
+      "roleEn": "",
+      "searchUrl": "https://web.archive.org/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "maxrelease-max-rls-com",
+      "name": "MaxRelease",
+      "domain": "max-rls.com",
+      "url": "https://max-rls.com",
+      "tier": "more",
+      "priority": 152,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Video / Audio / Magazines",
+      "roleEn": "",
+      "searchUrl": "https://max-rls.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Video / Audio / Magazines",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "merlin-warez-merlinwz-com",
+      "name": "Merlin Warez",
+      "domain": "merlinwz.com",
+      "url": "https://merlinwz.com",
+      "tier": "more",
+      "priority": 153,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Audio / Books / Audiobooks / Comics / Magazines",
+      "roleEn": "",
+      "searchUrl": "https://merlinwz.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Audio / Books / Audiobooks / Comics / Magazines",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "moriya-shrine-moriyashrine-org",
+      "name": "Moriya Shrine",
+      "domain": "moriyashrine.org",
+      "url": "https://moriyashrine.org",
+      "tier": "more",
+      "priority": 154,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Touhou",
+      "roleEn": "",
+      "searchUrl": "https://moriyashrine.org/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Touhou",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "moum-moum-top",
+      "name": "Moum",
+      "domain": "moum.top",
+      "url": "https://moum.top/en",
+      "tier": "more",
+      "priority": 155,
+      "icon": "window",
+      "kind": "software",
+      "categories": [
+        "software",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "资源站（由聚合目录收录）",
+      "roleEn": "",
+      "searchUrl": "https://moum.top/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "my-abandonware-myabandonware-com",
+      "name": "My Abandonware",
+      "domain": "myabandonware.com",
+      "url": "https://www.myabandonware.com",
+      "tier": "more",
+      "priority": 156,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Old games",
+      "roleEn": "",
+      "searchUrl": "https://www.myabandonware.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Old games",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "nmac-nmac-to",
+      "name": "NMac",
+      "domain": "nmac.to",
+      "url": "https://nmac.to/category/games",
+      "tier": "more",
+      "priority": 157,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "macOS games & apps",
+      "roleEn": "",
+      "searchUrl": "https://nmac.to/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "macOS games & apps",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "novanon-novanon-net",
+      "name": "Novanon",
+      "domain": "novanon.net",
+      "url": "https://novanon.net",
+      "tier": "more",
+      "priority": 158,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Audio / Magazines / Comics / Books / Courses",
+      "roleEn": "",
+      "searchUrl": "https://novanon.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Audio / Magazines / Comics / Books / Courses",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "old-games-ru-old-games-ru",
+      "name": "Old-Games.RU",
+      "domain": "old-games.ru",
+      "url": "https://www.old-games.ru/catalog",
+      "tier": "more",
+      "priority": 159,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Old games / Switch to",
+      "roleEn": "",
+      "searchUrl": "https://www.old-games.ru/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Old games / Switch to",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "ova-games-ovagames-com",
+      "name": "Ova Games",
+      "domain": "ovagames.com",
+      "url": "https://www.ovagames.com",
+      "tier": "more",
+      "priority": 160,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "/ Password: www.ovagames.com",
+      "roleEn": "",
+      "searchUrl": "https://www.ovagames.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "/ Password: www.ovagames.com",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "pm2g-repacks-pm2g-srht-site",
+      "name": "PM2G Repacks",
+      "domain": "pm2g.srht.site",
+      "url": "https://pm2g.srht.site",
+      "tier": "more",
+      "priority": 161,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download / PW: pm2g / Discord",
+      "roleEn": "",
+      "searchUrl": "https://pm2g.srht.site/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / PW: pm2g / Discord",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "psycho-downloads-psychodownloads-co",
+      "name": "Psycho downloads",
+      "domain": "psychodownloads.com",
+      "url": "https://psychodownloads.com",
+      "tier": "more",
+      "priority": 162,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Audio / Books / Magazines",
+      "roleEn": "",
+      "searchUrl": "https://psychodownloads.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Audio / Books / Magazines",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "releasebb-rlsbb-ru",
+      "name": "ReleaseBB",
+      "domain": "rlsbb.ru",
+      "url": "https://rlsbb.ru",
+      "tier": "more",
+      "priority": 163,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": ", 2, 3, 4 - Audio / Books / Magazines / Track Shows / PreDB",
+      "roleEn": "",
+      "searchUrl": "https://rlsbb.ru/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": ", 2, 3, 4 - Audio / Books / Magazines / Track Shows / PreDB",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "releasehive-releasehive-com",
+      "name": "ReleaseHive",
+      "domain": "releasehive.com",
+      "url": "https://releasehive.com",
+      "tier": "more",
+      "priority": 164,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Video / Audio / Books / Requires Debrid",
+      "roleEn": "",
+      "searchUrl": "https://releasehive.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Video / Audio / Books / Requires Debrid",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "retrosystemrevival-retrosystemsreviva",
+      "name": "RetroSystemRevival",
+      "domain": "retrosystemsrevival.blogspot.com",
+      "url": "https://retrosystemsrevival.blogspot.com",
+      "tier": "more",
+      "priority": 165,
+      "icon": "window",
+      "kind": "software",
+      "categories": [
+        "software",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Oldschool Software",
+      "roleEn": "",
+      "searchUrl": "https://retrosystemsrevival.blogspot.com/search?q={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Oldschool Software",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "rustorka-rustorka-com",
+      "name": "Rustorka",
+      "domain": "rustorka.com",
+      "url": "https://rustorka.com/forum/index.php?c=6",
+      "tier": "more",
+      "priority": 166,
+      "icon": "search",
+      "kind": "torrent",
+      "categories": [
+        "games",
+        "torrents"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "/",
+      "roleEn": "",
+      "searchUrl": "https://rustorka.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "/",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "scenesource-scnsrc-me",
+      "name": "SceneSource",
+      "domain": "scnsrc.me",
+      "url": "https://www.scnsrc.me",
+      "tier": "more",
+      "priority": 167,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": ", 2 - Video / Audio / ROMs / Books",
+      "roleEn": "",
+      "searchUrl": "https://www.scnsrc.me/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": ", 2 - Video / Audio / ROMs / Books",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "scoot3r-repacks-game-repack-site",
+      "name": "ScOOt3r Repacks",
+      "domain": "game-repack.site",
+      "url": "https://game-repack.site/scooter",
+      "tier": "more",
+      "priority": 168,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Moved to KaOsKrew in June 2024.",
+      "roleEn": "",
+      "searchUrl": "https://game-repack.site/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Moved to KaOsKrew in June 2024.",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "softarchive-softarchive-downlo",
+      "name": "SoftArchive",
+      "domain": "softarchive.download",
+      "url": "https://softarchive.download",
+      "tier": "more",
+      "priority": 169,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": ", 2, 3, 4, 5, 6, 7 - Audio / Books / Comics / Newspapers / Magazines / Status / Warning",
+      "roleEn": "",
+      "searchUrl": "https://softarchive.download/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": ", 2, 3, 4, 5, 6, 7 - Audio / Books / Comics / Newspapers / Magazines / Status / Warning",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "spinneret-repacks-spinneretrepacks-q",
+      "name": "Spinneret Repacks",
+      "domain": "spinneretrepacks.qzz.io",
+      "url": "https://spinneretrepacks.qzz.io",
+      "tier": "more",
+      "priority": 170,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "资源站（由聚合目录收录）",
+      "roleEn": "",
+      "searchUrl": "https://spinneretrepacks.qzz.io/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "tehparadox-tehparadox-net",
+      "name": "TehParadox",
+      "domain": "tehparadox.net",
+      "url": "https://www.tehparadox.net",
+      "tier": "more",
+      "priority": 171,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Audio / Books / Magazines / ROMs",
+      "roleEn": "",
+      "searchUrl": "https://www.tehparadox.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Audio / Books / Magazines / ROMs",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "the-collection-chamber-collectionchamber-",
+      "name": "The Collection Chamber",
+      "domain": "collectionchamber.blogspot.com",
+      "url": "https://collectionchamber.blogspot.com",
+      "tier": "more",
+      "priority": 172,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Old games",
+      "roleEn": "",
+      "searchUrl": "https://collectionchamber.blogspot.com/search?q={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Old games",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "the-dark-games-the-dark-games-com",
+      "name": "The Dark Games",
+      "domain": "the-dark-games.com",
+      "url": "https://the-dark-games.com",
+      "tier": "more",
+      "priority": 173,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download / Pre-Installed / Subreddit",
+      "roleEn": "",
+      "searchUrl": "https://the-dark-games.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download / Pre-Installed / Subreddit",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "tiny-repacks-tiny-repacks-win",
+      "name": "Tiny Repacks",
+      "domain": "tiny-repacks.win",
+      "url": "https://www.tiny-repacks.win",
+      "tier": "more",
+      "priority": 174,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "资源站（由聚合目录收录）",
+      "roleEn": "",
+      "searchUrl": "https://www.tiny-repacks.win/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "unioncrax-union-crax-xyz",
+      "name": "UnionCrax",
+      "domain": "union-crax.xyz",
+      "url": "https://union-crax.xyz",
+      "tier": "more",
+      "priority": 175,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Indie games",
+      "roleEn": "",
+      "searchUrl": "https://union-crax.xyz/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Indie games",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "vanya-games-vanya-games-site",
+      "name": "Vanya Games",
+      "domain": "vanya-games.site",
+      "url": "https://vanya-games.site",
+      "tier": "more",
+      "priority": 176,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Download",
+      "roleEn": "",
+      "searchUrl": "https://vanya-games.site/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Download",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    },
+    {
+      "id": "warezload-warezload-net",
+      "name": "WarezLoad",
+      "domain": "warezload.net",
+      "url": "https://warezload.net/index.php",
+      "tier": "more",
+      "priority": 177,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Audio / Books",
+      "roleEn": "",
+      "searchUrl": "https://warezload.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Audio / Books",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "wendy-s-forum-wendysforum-net",
+      "name": "Wendy's Forum",
+      "domain": "wendysforum.net",
+      "url": "https://wendysforum.net/index.php",
+      "tier": "more",
+      "priority": 178,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "games",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "HOGs / Account",
+      "roleEn": "",
+      "searchUrl": "https://wendysforum.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "HOGs / Account",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "wjungle-wjungle-net",
+      "name": "wJungle",
+      "domain": "wjungle.net",
+      "url": "https://wjungle.net",
+      "tier": "more",
+      "priority": 179,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": true,
+      "starred": false,
+      "role": "Audio / Books / NSFW / Requires Sign-Up",
+      "roleEn": "",
+      "searchUrl": "https://wjungle.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Audio / Books / NSFW / Requires Sign-Up",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "worldsrc-worldsrc-net",
+      "name": "WorldSRC",
+      "domain": "worldsrc.net",
+      "url": "https://www.worldsrc.net",
+      "tier": "more",
+      "priority": 180,
+      "icon": "book",
+      "kind": "direct",
+      "categories": [
+        "general",
+        "ddl"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Video / Audio",
+      "roleEn": "",
+      "searchUrl": "https://www.worldsrc.net/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Video / Audio",
+      "sources": [
+        "fmhy-downloading.md"
+      ]
+    },
+    {
+      "id": "xatab-byxatab-org",
+      "name": "Xatab",
+      "domain": "byxatab.org",
+      "url": "https://byxatab.org",
+      "tier": "more",
+      "priority": 181,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Most newer releases aren't repacks.",
+      "roleEn": "",
+      "searchUrl": "https://byxatab.org/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Most newer releases aren't repacks.",
+      "sources": [
+        "privateers-download.md"
+      ]
+    },
+    {
+      "id": "xatab-repacks-byxatab-com",
+      "name": "Xatab Repacks",
+      "domain": "byxatab.com",
+      "url": "https://byxatab.com",
+      "tier": "more",
+      "priority": 182,
+      "icon": "book",
+      "kind": "repack",
+      "categories": [
+        "games",
+        "repacks"
+      ],
+      "requiresLogin": false,
+      "starred": false,
+      "role": "Torrent / Use Translator",
+      "roleEn": "",
+      "searchUrl": "https://byxatab.com/?s={q}",
+      "searchable": true,
+      "adapter": null,
+      "description": "Torrent / Use Translator",
+      "sources": [
+        "fmhy-gaming.md"
+      ]
+    }
+  ]
+}

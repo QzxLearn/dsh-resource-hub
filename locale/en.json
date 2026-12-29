@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ResourceHub source status mock",
+    "description": "Shows only each resource site's connectivity and login state, with a master switch and per-site switches; the sidebar entry mirrors the aggregate state. Actual searches are triggered from the current conversation through DSH. The Host is still empty and the states are local mock data with no network access."
+  }
+}
