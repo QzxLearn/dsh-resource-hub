@@ -82,7 +82,7 @@ time due to file decompression.
 
 - :star2: [ElAmigos](https://elamigos.site) - Use GLOAD's or Ova Games'
   mirrors for free fast downloads.
-- :star2: [KaOsKrew](https://kaoskrew.org/viewforum.php?f=13&sid=c2dac73979171b67f4c8b70c9c4c72fb)
+- :star2: [KaOsKrew](https://kaoskrew.org/viewforum.php?f=13)
 - [TriahGames](https://triahgames.com)
 - [Xatab](https://byxatab.org) - Most newer releases aren't repacks.
 - [Chovka](http://rutor.info/browse/0/8/1642915/0), [2](https://repack.info)

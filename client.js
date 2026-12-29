@@ -10,17 +10,38 @@ window.__ModuleLoader__.load({
     const SIDEBAR_ORDER = 5;
 
     const zh = {
+      forumLogin: '登录 CS.RIN.RU',
+      forumVerified: 'CS.RIN.RU 登录已验证，可以继续查询。',
       nav: '资源搜索',
       brandSubtitle: '资源站连接与登录状态',
       probeStatusPill: '实时探测 · 本机直连',
       masterTitle: '资源搜索总开关',
-      masterDesc: '开启后先在下方看各站点能否连接、是否需要登录；再用单站点开关决定对话检索允许查询哪些源。关闭总开关后不检索、不探测。',
+      masterDesc: '开启后自动检查站点状态。用每行右侧的开关选择对话检索的来源。关闭总开关会暂停检查和检索。',
       masterOn: '已启用',
       masterOff: '已暂停',
       masterSwitchLabel: '启用资源搜索',
       sourcesTitle: '常用资源站点',
       refresh: '重新检查',
       checkingShort: '检查中…',
+      loginOpen: '登录',
+      loginOpening: '正在打开…',
+      loginWaiting: '等待登录…',
+      loginHint: '在 DSH 右侧浏览器登录，完成后自动验证',
+      loginUnavailable: '请先在 DSH 桌面端打开一个会话，并启用右侧浏览器。',
+      loginTimeout: '登录等待已结束，请重试。',
+      loginFailed: '暂时无法验证登录，请重试。',
+      tailTitle: '更多资源站点',
+      tailHint: '每页 10 个 · 按需检查 · 默认关闭',
+      tailCollapse: '收起长尾站点',
+      tailLoading: '正在读取目录…',
+      tailLoadError: '当前页加载失败，请重试。',
+      tailLoadErrorCached: '当前页刷新失败，下面显示的是上次缓存状态。',
+      tailRetry: '重试',
+      tailEmpty: '暂无更多站点',
+      tailPageLabel: '长尾站点页码',
+      tailPrev: '上一页',
+      tailNext: '下一页',
+      tailFootnote: '开关仅控制对话检索。展开或翻页时检查当前页，检查结果保留 10 分钟。',
       catalogLabel: '目录站点',
       summaryEnabled: '已开启',
       noActiveSources: '未启用任何站点',
@@ -46,7 +67,10 @@ window.__ModuleLoader__.load({
       stateChecking: '检查中…',
       statePending: '待检查',
       detailReady: '已连接，可返回内容',
-      detailLogin: '站点可达，但当前没有登录态；先在浏览器登录，或配置该站 Cookie 后点「重新检查」',
+      detailLogin: '在 DSH 内置浏览器登录后自动验证',
+      detailLoginVerified: '登录已验证，可返回内容',
+      detailLoginInvalid: '已保存的登录态未通过验证或已过期，请重新登录',
+      detailLoginChallenge: '站点安全校验未通过，请重新检查或更新登录态',
       detailOffline: '连接失败、超时或服务不可用，暂时取不到内容',
       detailBlocked: '站点返回人机校验或访问限制，插件无法直接读取；仍可作为搜索入口',
       detailDisabled: '对话检索不会查询这个站点',
@@ -55,10 +79,12 @@ window.__ModuleLoader__.load({
       detailPending: '尚未检查；开启总开关后自动探测',
       toggleLabel: '检索时启用',
       loadError: '无法读取插件状态，请确认插件已启用后重试。',
-      usageNote: '在对话里直接说「帮我搜一下 Adobe 全家桶破解版」。DSH 理解需求后调用插件，只读取已开启且可访问的站点，并把真实抓到的资源直接列在当前会话里；长尾站点会作为可点的站内搜索入口一并传入。',
+      usageNote: '对话检索只使用已开启的站点。点击「登录」后，在 DSH 右侧浏览器完成登录，验证通过后会自动更新状态。',
     };
 
     const en = {
+      forumLogin: 'Sign in to CS.RIN.RU',
+      forumVerified: 'CS.RIN.RU sign-in verified. You can retry your search.',
       nav: 'Resource hub',
       brandSubtitle: 'Source connectivity and login status',
       probeStatusPill: 'Live probes · local direct',
@@ -70,6 +96,25 @@ window.__ModuleLoader__.load({
       sourcesTitle: 'Common resource sites',
       refresh: 'Check again',
       checkingShort: 'Checking…',
+      loginOpen: 'Sign in',
+      loginOpening: 'Opening…',
+      loginWaiting: 'Waiting…',
+      loginHint: 'Use the DSH sidebar to sign in. Verification is automatic.',
+      loginUnavailable: 'Open a conversation in DSH Desktop with the sidebar browser enabled.',
+      loginTimeout: 'Sign-in timed out. Try again.',
+      loginFailed: 'Unable to verify sign-in. Try again.',
+      tailTitle: 'More resource sites',
+      tailHint: '10 per page · Checked on demand · Off by default',
+      tailCollapse: 'Collapse long-tail sites',
+      tailLoading: 'Loading site list…',
+      tailLoadError: 'This page could not be loaded. Please retry.',
+      tailLoadErrorCached: 'Refreshing this page failed; showing the last cached statuses below.',
+      tailRetry: 'Retry',
+      tailEmpty: 'No more sites',
+      tailPageLabel: 'Long-tail site pages',
+      tailPrev: 'Previous',
+      tailNext: 'Next',
+      tailFootnote: 'Switches control chat searches. Each page is checked when opened and cached for 10 minutes.',
       catalogLabel: 'Catalog sites',
       summaryEnabled: 'Enabled',
       noActiveSources: 'No sites enabled',
@@ -95,7 +140,10 @@ window.__ModuleLoader__.load({
       stateChecking: 'Checking…',
       statePending: 'Not checked',
       detailReady: 'Connected and able to return content',
-      detailLogin: 'Site reachable, but no login session was detected; sign in in your browser or configure that site cookie, then check again',
+      detailLogin: 'Sign in using the DSH sidebar browser for automatic verification',
+      detailLoginVerified: 'Signed in and available',
+      detailLoginInvalid: 'The saved login session is invalid or expired; sign in again',
+      detailLoginChallenge: 'The site security check did not pass; check again or update the login session',
       detailOffline: 'Connection failed, timed out or the service is unavailable',
       detailBlocked: 'The site returned a bot check or access limit; it is still available as a search entry',
       detailDisabled: 'Chat searches will not query this site',
@@ -104,12 +152,12 @@ window.__ModuleLoader__.load({
       detailPending: 'Not checked yet; turn on the master switch to probe automatically',
       toggleLabel: 'Use in chat searches',
       loadError: 'Could not read plugin status. Confirm the plugin is enabled and retry.',
-      usageNote: 'In a conversation, just say “find Adobe Creative Cloud cracked”. DSH understands the request, calls this plugin, reads only enabled and reachable sites, and lists the real resources it found right in the current conversation; long-tail sites are passed along as clickable site-search entries.',
+      usageNote: 'Chat uses enabled sites only. Click “Sign in” to open the DSH sidebar browser. The status updates automatically after verification.',
     };
 
     const CSS = `
 .rh-root {
-  --rh-primary: var(--dsw-alias-brand-primary);
+  --rh-primary: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary, #3568d4));
   --rh-bg: var(--dsw-alias-bg-base);
   --rh-surface: var(--dsw-alias-bg-layer-1);
   --rh-surface2: var(--dsw-alias-bg-layer-2);
@@ -133,7 +181,7 @@ window.__ModuleLoader__.load({
   text-align: left;
 }
 .rh-root *, .rh-root *::before, .rh-root *::after { box-sizing: border-box; }
-.rh-root button { font: inherit; color: inherit; }
+:where(.rh-root) button { font-family: inherit; color: inherit; }
 .rh-root h2, .rh-root h3, .rh-root h4, .rh-root p { margin-top: 0; }
 .rh-root svg { display: block; flex: none; }
 .rh-root button:focus-visible {
@@ -202,21 +250,20 @@ window.__ModuleLoader__.load({
 .rh-switch {
   position: relative; width: 40px; height: 24px; flex: none; padding: 2px;
   border: 1px solid var(--rh-border-strong); border-radius: 999px;
-  background: var(--rh-surface2); cursor: pointer;
-  transition: background-color .16s ease, border-color .16s ease;
+  background: color-mix(in srgb, var(--rh-muted) 30%, var(--rh-surface2)); cursor: pointer;
+  appearance: none; transition: background-color .16s ease, border-color .16s ease;
 }
 .rh-switchThumb {
   display: block; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--rh-surface); border: 1px solid var(--rh-border);
+  background: #fff; border: 1px solid transparent;
   box-shadow: 0 1px 2px color-mix(in srgb, var(--rh-text) 12%, transparent);
   transition: transform .16s ease, background-color .16s ease, border-color .16s ease;
 }
 .rh-switch[aria-checked="true"] {
-  background: color-mix(in srgb, var(--rh-primary) 30%, var(--rh-surface2));
-  border-color: color-mix(in srgb, var(--rh-primary) 55%, var(--rh-border));
+  background: var(--rh-primary); border-color: var(--rh-primary);
 }
 .rh-switch[aria-checked="true"] .rh-switchThumb {
-  transform: translateX(16px); background: var(--rh-primary); border-color: var(--rh-primary);
+  transform: translateX(16px);
 }
 .rh-switch:disabled { opacity: .5; cursor: default; }
 
@@ -266,7 +313,7 @@ window.__ModuleLoader__.load({
   display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; padding: 13px 16px;
   transition: background-color .15s ease;
 }
-.rh-sourceRow + .rh-sourceRow { border-top: 1px solid var(--rh-border); }
+.rh-sourceItem + .rh-sourceItem { border-top: 1px solid var(--rh-border); }
 .rh-sourceRow:hover { background: color-mix(in srgb, var(--rh-surface2) 40%, var(--rh-surface)); }
 .rh-sourceRowOff .rh-sourceIconBox, .rh-sourceRowOff .rh-sourceMain { opacity: .7; }
 .rh-sourceIconBox {
@@ -287,6 +334,20 @@ window.__ModuleLoader__.load({
 }
 .rh-sourceDesc { margin: 3px 0 0 0; color: var(--rh-muted); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .rh-sourceControls { display: flex; align-items: center; gap: 10px; flex: none; margin-left: auto; }
+.rh-loginBtn {
+  display: inline-flex; align-items: center; justify-content: center; padding: 6px 11px;
+  border: 1px solid color-mix(in srgb, var(--rh-primary) 34%, var(--rh-border));
+  border-radius: 9px; background: color-mix(in srgb, var(--rh-primary) 7%, var(--rh-surface));
+  color: var(--rh-primary); font-size: 12px; line-height: 1.45; font-weight: 600; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.rh-loginBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--rh-primary) 13%, var(--rh-surface));
+  border-color: color-mix(in srgb, var(--rh-primary) 52%, var(--rh-border));
+}
+.rh-loginBtn:disabled { opacity: .55; cursor: default; }
+.rh-loginBtn:focus-visible { outline: 2px solid var(--rh-primary); outline-offset: 2px; }
+.rh-loginError { color: var(--rh-error); }
 .rh-statusBadge {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px;
   border: 1px solid var(--rh-border); border-radius: 999px; background: var(--rh-bg);
@@ -337,6 +398,53 @@ window.__ModuleLoader__.load({
   background: color-mix(in srgb, var(--rh-warn) 9%, var(--rh-surface));
 }
 
+/* Long-tail sites: expandable, lazily probed pages */
+.rh-tailSection { margin-top: 16px; }
+.rh-tailToggle {
+  width: 100%; display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap;
+  padding: 13px 16px; border: 1px solid var(--rh-border); border-radius: 16px;
+  background: var(--rh-surface); color: var(--rh-text); cursor: pointer; text-align: left;
+  font: inherit; transition: background-color .15s ease, border-color .15s ease;
+}
+.rh-tailToggle:hover { background: color-mix(in srgb, var(--rh-surface2) 48%, var(--rh-surface)); border-color: var(--rh-border-strong); }
+.rh-tailToggle:focus-visible { outline: 2px solid var(--rh-primary); outline-offset: 1px; }
+.rh-tailTitle { font-size: 13.5px; line-height: 1.45; font-weight: 650; color: var(--rh-text); }
+.rh-tailHint { color: var(--rh-muted); font-size: 11.5px; line-height: 1.5; }
+.rh-tailChevron { margin-left: auto; color: var(--rh-muted); font-size: 14px; line-height: 1; }
+.rh-tailPanel {
+  margin-top: 8px; border: 1px solid var(--rh-border); border-radius: 16px;
+  background: var(--rh-surface); overflow: hidden;
+}
+.rh-tailLoading, .rh-tailError, .rh-tailFootnote {
+  margin: 0; padding: 11px 16px; color: var(--rh-muted); font-size: 12px; line-height: 1.6;
+}
+.rh-tailLoading { display: flex; align-items: center; gap: 8px; color: var(--rh-primary); }
+.rh-tailLoadingDot { width: 7px; height: 7px; border-radius: 50%; background: var(--rh-primary); animation: rh_pulse 1.1s ease-in-out infinite; }
+.rh-tailError { color: var(--rh-error); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.rh-tailFootnote { border-top: 1px dashed var(--rh-border); }
+.rh-tailDomain {
+  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;
+  background: var(--rh-surface2); border: 1px solid var(--rh-border); color: var(--rh-muted);
+  font-size: 10.5px; line-height: 1.55; white-space: nowrap; max-width: 210px; overflow: hidden; text-overflow: ellipsis;
+}
+.rh-pagination {
+  display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap;
+  padding: 11px 14px; border-top: 1px solid var(--rh-border);
+  background: color-mix(in srgb, var(--rh-surface2) 30%, var(--rh-surface));
+}
+.rh-pageBtn {
+  min-width: 30px; height: 30px; padding: 0 8px; border: 1px solid var(--rh-border); border-radius: 8px;
+  background: var(--rh-surface); color: var(--rh-muted); font: inherit; font-size: 12px; line-height: 1.4;
+  cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.rh-pageBtn:hover:not(:disabled) { border-color: var(--rh-border-strong); color: var(--rh-text); }
+.rh-pageBtn[aria-current="page"] {
+  color: var(--rh-primary); border-color: color-mix(in srgb, var(--rh-primary) 50%, var(--rh-border));
+  background: color-mix(in srgb, var(--rh-primary) 10%, var(--rh-surface)); font-weight: 650;
+}
+.rh-pageBtn:disabled { opacity: .42; cursor: default; }
+.rh-pageBtn:focus-visible { outline: 2px solid var(--rh-primary); outline-offset: 1px; }
+
 @media (max-width: 700px) {
   .rh-shell { padding: 22px 16px 40px; }
   .rh-header { margin-bottom: 18px; }
@@ -346,7 +454,8 @@ window.__ModuleLoader__.load({
   .rh-listHeader { align-items: flex-start; }
   .rh-listControls { width: 100%; justify-content: space-between; }
   .rh-sourceRow { padding: 12px 13px; }
-  .rh-sourceControls { width: 100%; justify-content: flex-end; margin-left: 0; }
+  .rh-sourceControls { width: 100%; justify-content: flex-end; margin-left: 0; flex-wrap: wrap; gap: 8px; }
+  .rh-tailHint { flex-basis: 100%; order: 3; }
   .rh-usageNote { padding: 11px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -357,8 +466,9 @@ window.__ModuleLoader__.load({
     // ---------------------------------------------------------------------
     // Host-backed source store. The client never probes third-party sites
     // directly: it reads statuses from the Host API and posts switch actions.
-    const CLIENT_TAG = 'dsh-ui/0.3.3';
+    const CLIENT_TAG = 'dsh-ui/0.5.0';
     const SOURCE_API = '/resource-hub/api/sources';
+    const STATUS_TTL_MS = 10 * 60 * 1000;
     const PRESENTATION = {
       csrin: { icon: 'chat', kindKey: 'kindForum', roleKey: 'sourceCsrinRole' },
       lrepacks: { icon: 'window', kindKey: 'kindSoftware', roleKey: 'sourceLrepacksRole' },
@@ -369,11 +479,15 @@ window.__ModuleLoader__.load({
       onlinefix: { icon: 'stack', kindKey: 'kindFix', roleKey: 'sourceOnlinefixRole' },
     };
     const sourceListeners = new Set();
+    let disposed = false;
     let pollTimer = null;
     let loadPromise = null;
+    let tailRequestSeq = 0;
+    let snapshotRevision = 0;
     let sourceSnapshot = {
       loaded: false, busy: false, error: null, masterEnabled: false, items: [],
       meta: { checking: false, catalogTotal: 0, topTotal: 0 },
+      logins: {}, tailExpanded: false, tailPage: 1, tailPages: {}, tailLoadingPage: null, tailError: null,
     };
 
     function getSourceState() { return sourceSnapshot; }
@@ -388,17 +502,23 @@ window.__ModuleLoader__.load({
       sourceSnapshot = next;
       sourceListeners.forEach((listener) => listener());
     }
-    function presentationFor(raw) {
+    function presentationFor(raw, tail = false) {
       const preset = PRESENTATION[raw.id] || {};
+      const kindKeys = { software: 'kindSoftware', forum: 'kindForum', repack: 'kindRepack', fix: 'kindFix', torrent: 'kindIndex' };
       return {
         id: raw.id, name: raw.name || raw.id, domain: raw.domain || '',
         icon: preset.icon || raw.icon || 'stack',
-        kindKey: preset.kindKey || 'kindDirect',
+        kindKey: preset.kindKey || kindKeys[raw.kind] || 'kindDirect',
         roleKey: preset.roleKey || null,
         roleText: raw.role || '', requiresLogin: Boolean(raw.requiresLogin),
-        enabled: raw.enabled !== false, status: raw.status || 'pending',
+        enabled: tail ? raw.enabled === true : raw.enabled !== false, status: raw.status || 'pending',
         latencyMs: typeof raw.latencyMs === 'number' ? raw.latencyMs : null,
         checkedAt: raw.checkedAt || null, detail: raw.detail || null,
+        loginConfigured: raw.loginConfigured === true,
+        credentialSource: raw.credentialSource || null,
+        environmentConfigured: raw.environmentConfigured === true,
+        loginReason: raw.loginReason || null,
+        url: raw.url || '', loginUrl: raw.loginUrl || raw.url || '',
       };
     }
     function clearSourcePoll() {
@@ -406,19 +526,33 @@ window.__ModuleLoader__.load({
       pollTimer = null;
     }
     function scheduleSourcePoll() {
-      if (pollTimer !== null) return;
+      if (disposed || pollTimer !== null) return;
       pollTimer = setTimeout(() => { pollTimer = null; void loadSources(); }, 650);
     }
-    function applyHostSnapshot(payload, keepBusy = false) {
+    function checkingTailPage() {
+      const { masterEnabled, tailExpanded, tailPage, tailPages } = sourceSnapshot;
+      return masterEnabled && tailExpanded && tailPages[tailPage]?.some((row) => row.status === 'checking') ? tailPage : null;
+    }
+    function syncSourcePoll() {
+      if (sourceSnapshot.masterEnabled && (sourceSnapshot.meta.checking || checkingTailPage())) scheduleSourcePoll();
+      else clearSourcePoll();
+    }
+    function applyHostSnapshot(payload, tailOnly = false) {
       if (!payload || !Array.isArray(payload.items)) throw new Error('invalid source snapshot');
-      const items = payload.items.map(presentationFor);
-      const checking = items.some((item) => item.status === 'checking');
-      emitSourceState({
-        loaded: true, busy: keepBusy ? sourceSnapshot.busy : false, error: null,
-        masterEnabled: payload.masterEnabled === true, items,
-        meta: { ...(payload.meta || {}), checking, topTotal: payload.meta?.topTotal || items.length, catalogTotal: payload.meta?.catalogTotal || 0 },
-      });
-      if (checking) scheduleSourcePoll(); else clearSourcePoll();
+      const next = { ...sourceSnapshot };
+      if (!tailOnly) {
+        const items = payload.items.map((item) => presentationFor(item));
+        Object.assign(next, {
+          loaded: true, busy: false, error: null, masterEnabled: payload.masterEnabled === true, items,
+          meta: { ...next.meta, ...payload.meta, checking: items.some((item) => item.status === 'checking') },
+        });
+      }
+      if (payload.tailPage && Array.isArray(payload.tailPage.items)) {
+        next.tailPages = { ...next.tailPages, [payload.tailPage.page]: payload.tailPage.items.map((item) => presentationFor(item, true)) };
+        if (next.tailPage === payload.tailPage.page) next.tailError = null;
+      }
+      emitSourceState(next);
+      syncSourcePoll();
     }
     async function fetchSourceJson(options = {}) {
       const res = await fetch(SOURCE_API, {
@@ -429,49 +563,383 @@ window.__ModuleLoader__.load({
       try { data = await res.json(); } catch { throw new Error('invalid JSON from source API'); }
       if (!res.ok || data?.ok === false) {
         const detail = data?.error?.message || data?.error?.code || data?.message || (typeof data?.error === 'string' ? data.error : '');
-        throw new Error(detail || ('HTTP ' + res.status));
+        const error = new Error(detail || ('HTTP ' + res.status));
+        if (data?.error?.code) error.code = data.error.code;
+        throw error;
       }
       return data;
     }
+    function postJson(body, signal) {
+      return fetchSourceJson({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
+    }
     async function loadSources() {
+      if (sourceSnapshot.busy || disposed) return;
       if (loadPromise) return loadPromise;
+      const revision = snapshotRevision;
+      const page = checkingTailPage();
       loadPromise = (async () => {
         try {
-          applyHostSnapshot(await fetchSourceJson());
+          const payload = await (page ? postJson({ action: 'tail-status', page }) : fetchSourceJson());
+          if (revision === snapshotRevision) applyHostSnapshot(payload);
         } catch (error) {
+          if (revision !== snapshotRevision) return;
           clearSourcePoll();
           emitSourceState({ ...sourceSnapshot, loaded: true, busy: false, error: error?.message || 'load failed' });
         } finally {
           loadPromise = null;
+          if (revision !== snapshotRevision) syncSourcePoll();
         }
       })();
       return loadPromise;
     }
     async function postSourceAction(body) {
+      snapshotRevision++;
       clearSourcePoll();
       emitSourceState({ ...sourceSnapshot, busy: true, error: null });
       try {
-        applyHostSnapshot(await fetchSourceJson({
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-        }));
+        const payload = await postJson(body);
+        snapshotRevision++;
+        applyHostSnapshot(payload);
+        return payload;
       } catch (error) {
         emitSourceState({ ...sourceSnapshot, busy: false, error: error?.message || 'request failed' });
+        syncSourcePoll();
+        return null;
       }
     }
-    function toggleMasterSource(enabled) {
+    async function toggleMasterSource(enabled) {
       if (sourceSnapshot.busy) return undefined;
-      return postSourceAction({ action: 'toggle-master', enabled: Boolean(enabled) });
+      if (!enabled) {
+        tailRequestSeq++;
+        for (const [id, session] of sessions) {
+          if (sourceSnapshot.logins[id]) session.controller.abort();
+        }
+      }
+      const payload = await postSourceAction({ action: 'toggle-master', enabled: Boolean(enabled) });
+      if (!payload?.masterEnabled) {
+        emitSourceState({ ...sourceSnapshot, tailLoadingPage: null, tailError: null });
+        return payload;
+      }
+      if (sourceSnapshot.tailExpanded) {
+        void loadTailPage(sourceSnapshot.tailPage, { force: false });
+      }
+      return payload;
     }
     function toggleSourceItem(id) {
-      const item = sourceSnapshot.items.find((entry) => entry.id === id);
+      const item = sourceSnapshot.items.find((entry) => entry.id === id)
+        || sourceSnapshot.tailPages[sourceSnapshot.tailPage]?.find((entry) => entry.id === id);
       if (!item || !sourceSnapshot.masterEnabled || sourceSnapshot.busy) return undefined;
       return postSourceAction({ action: 'toggle-source', id, enabled: !item.enabled });
     }
-    function refreshAllSources() {
+    async function refreshAllSources() {
       if (!sourceSnapshot.masterEnabled || sourceSnapshot.busy) return undefined;
-      return postSourceAction({ action: 'refresh' });
+      const page = sourceSnapshot.tailPage;
+      const refreshTail = sourceSnapshot.tailExpanded;
+      const payload = await postSourceAction({ action: 'refresh' });
+      if (refreshTail && payload?.masterEnabled) await loadTailPage(page, { force: true });
+      return payload;
     }
-    function disposeSourceClient() { clearSourcePoll(); }
+    function tailPageNeedsLoad(page) {
+      const cached = sourceSnapshot.tailPages?.[page];
+      if (!cached) return true;
+      if (!sourceSnapshot.masterEnabled) return false;
+      return cached.some((item) => {
+        if (item.status === 'pending' || item.status === 'checking') return true;
+        if (!item.checkedAt) return true;
+        const checked = Date.parse(item.checkedAt);
+        return !Number.isFinite(checked) || Date.now() - checked > STATUS_TTL_MS;
+      });
+    }
+    async function loadTailPage(page, { force = false } = {}) {
+      const number = Number(page) || 1;
+      if (sourceSnapshot.tailLoadingPage === number) return undefined;
+      const requestId = ++tailRequestSeq;
+      emitSourceState({ ...sourceSnapshot, tailLoadingPage: number, tailError: null });
+      try {
+        const payload = await postJson({ action: 'load-tail-page', page: number, force });
+        if (requestId !== tailRequestSeq) return payload;
+        snapshotRevision++;
+        applyHostSnapshot(payload, true);
+        emitSourceState({ ...sourceSnapshot, tailLoadingPage: null, tailError: null });
+        return payload;
+      } catch (error) {
+        const current = sourceSnapshot;
+        emitSourceState({
+          ...current,
+          tailLoadingPage: requestId === tailRequestSeq ? null : current.tailLoadingPage,
+          tailError: requestId === tailRequestSeq ? (error?.message || 'tail load failed') : current.tailError,
+        });
+        return null;
+      }
+    }
+    function toggleTailExpanded() {
+      const expanded = !sourceSnapshot.tailExpanded;
+      emitSourceState({ ...sourceSnapshot, tailExpanded: expanded, tailError: null });
+      syncSourcePoll();
+      if (expanded) {
+        const page = sourceSnapshot.tailPage;
+        if (tailPageNeedsLoad(page)) void loadTailPage(page);
+      }
+    }
+    function goToTailPage(page) {
+      const totalPages = Math.max(1, Math.ceil((sourceSnapshot.meta?.tailTotal || 0) / (sourceSnapshot.meta?.tailPageSize || 10)));
+      const number = Math.max(1, Math.min(Number(page) || 1, totalPages));
+      emitSourceState({ ...sourceSnapshot, tailPage: number, tailError: null });
+      syncSourcePoll();
+      if (tailPageNeedsLoad(number)) void loadTailPage(number);
+    }
+    function reloadTailPage() {
+      if (sourceSnapshot.tailLoadingPage !== null) return undefined;
+      return loadTailPage(sourceSnapshot.tailPage);
+    }
+    // Sidebar login lives outside the React row because opening the browser
+    // unmounts the global panel. Returning to it reuses the same pending state.
+    let clientContext;
+    const sessions = new Map();
+    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function showLoginState(id, value) {
+      emitSourceState({ ...sourceSnapshot, logins: { ...sourceSnapshot.logins, [id]: value } });
+    }
+
+    // Runs only in the site the user opened. The browser supplies its own
+    // cookies, including HttpOnly. Never pass form values, cookies or HTML to DSH.
+    async function siteRequest({ origin, home, kind, term }) {
+      if (location.origin !== origin || location.protocol !== 'https:') return { status: 'waiting' };
+      const csrin = origin === 'https://cs.rin.ru';
+      function signedIn(doc) {
+        const logout = csrin ? 'a[href*="ucp.php?"][href*="mode=logout"]'
+          : 'a[href*="logout" i],a[href*="signout" i],a[href*="sign-out" i],form[action*="logout" i]';
+        return !!doc.querySelector(logout) && !doc.querySelector('form[action*="login" i] input[type="password"]');
+      }
+      if (kind === 'watch' && !signedIn(document)) return { status: 'waiting' };
+      const url = new URL(home, origin);
+      const searching = kind === 'search' || kind === 'forum';
+      if (searching) {
+        if (!csrin) return { status: 'unavailable' };
+        url.pathname = '/forum/search.php';
+        url.searchParams.set('keywords', term);
+        if (kind === 'forum') {
+          url.searchParams.set('sr', 'topics');
+          url.searchParams.set('sf', 'titleonly');
+        }
+      }
+      async function read(target) {
+        if (target.origin !== origin) return { status: 'unavailable' };
+        const response = await fetch(target.href, {
+          credentials: 'same-origin', mode: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(8000),
+        });
+        if (!response.ok) return { status: response.status === 401 ? 'guest' : 'unavailable' };
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (!signedIn(doc)) return { status: 'guest' };
+        return { status: 'ready', doc };
+      }
+      const { doc, status } = await read(url);
+      if (!doc || !searching) return { status };
+      const topics = [];
+      for (const link of doc.querySelectorAll('p.topictitle a[href*="viewtopic.php"], a.topictitle[href*="viewtopic.php"]')) {
+        let target;
+        try { target = new URL(link.getAttribute('href'), url); } catch { continue; }
+        const id = target.searchParams.get('t');
+        if (target.origin !== origin || target.pathname !== '/forum/viewtopic.php' ||
+          !/^\d{1,16}$/.test(id) || topics.some((row) => row.id === id)) continue;
+        topics.push({ id, title: link.textContent.trim().slice(0, 180) });
+        if (topics.length === 12) break;
+      }
+      if (!topics.length && (doc.querySelector('.error') ||
+        /too (?:many|soon)|cannot (?:use|make another) search|try again|please wait/i.test(doc.body?.textContent || ''))) {
+        return { status: 'unavailable' };
+      }
+      if (kind === 'forum') {
+        const phrase = term.toLowerCase();
+        const matches = (row) => Number(row.title.toLowerCase().includes(phrase));
+        topics.sort((a, b) => matches(b) - matches(a));
+        // Only follow canonical topic IDs. Never submit arbitrary links from forum HTML.
+        const results = await Promise.all(topics.slice(0, 2).map(async (topic) => {
+          const page = await read(new URL('/forum/viewtopic.php?t=' + topic.id, origin)).catch(() => null);
+          if (!page?.doc) return page?.status;
+          const posts = [];
+          for (const post of page.doc.querySelectorAll('.postbody')) {
+            const body = post.querySelector('.content') || post;
+            for (const el of body.querySelectorAll('script, style, form, iframe, a, blockquote, .quote, .signature, .spoiler, [hidden]')) el.remove();
+            const text = body.textContent.replace(/https?:\/\/\S+/gi, '').replace(/\s+/g, ' ').trim();
+            if (text.length >= 24) posts.push(text.slice(0, posts.length ? 220 : 400));
+            if (posts.length >= 3) break;
+          }
+          topic.excerpt = posts.join(' … ');
+          return 'ready';
+        }));
+        if (results.includes('guest')) return { status: 'guest' };
+      }
+      return { status: 'ready', topics };
+    }
+
+    async function inBrowser(view, item, kind, term = '') {
+      const site = new URL(item.url);
+      if (site.protocol !== 'https:' || new URL(view.getURL()).origin !== site.origin) return null;
+      const args = { origin: site.origin, home: item.id === 'csrin' ? '/forum/' : site.pathname, kind, term };
+      const result = await view.executeJavaScript('(' + siteRequest.toString() + ')(' + JSON.stringify(args) + ')');
+      if (new URL(view.getURL()).origin !== site.origin) return null;
+      return result;
+    }
+
+    async function openLoginTab(session) {
+      const { item, sidebar, layout, signal } = session;
+      if (!window.dshDesktop?.browser || !sidebar?.openTab || !layout || new URL(item.loginUrl).origin !== new URL(item.url).origin) {
+        throw new Error('loginUnavailable');
+      }
+      // An active main panel suppresses the session's right sidebar.
+      layout.selectPanel(null);
+      // The shell commits the session layout before the next paint.
+      await new Promise((resolve) => window.requestAnimationFrame(resolve));
+      if (signal.aborted) return;
+      const sessionId = sidebar.mounted.getSnapshot();
+      if (!sessionId) throw new Error('loginUnavailable');
+      const previous = sidebar.active()?.id;
+      sidebar.openTab('browser', { params: { url: item.loginUrl } });
+      const tab = sidebar.active();
+      if (tab?.kind !== 'browser' || tab.id === previous) throw new Error('loginUnavailable');
+      session.tabId = tab.id;
+      session.sessionId = sessionId;
+      const selector = '[data-sidebar-right-session="' + window.CSS.escape(sessionId) + '"] [data-sidebar-right-tab="' +
+        window.CSS.escape(tab.id) + '"] webview[data-sidebar-browser-frame]';
+      for (let i = 0; i < 100 && !signal.aborted; i++) {
+        const view = document.querySelector(selector);
+        if (view) {
+          session.view = view;
+          session.partition = view.getAttribute('partition');
+          const list = clientContext.get('workspaces')?.list?.getSnapshot();
+          if (list?.phase === 'ready') {
+            const workspace = list.items.find((entry) => entry.sessionIds.includes(sessionId));
+            session.workspace = workspace ? 'cwd:' + workspace.path : 'session:' + sessionId;
+          }
+          return;
+        }
+        await delay(100);
+      }
+      throw new Error('loginUnavailable');
+    }
+
+    // DSH keeps the workspace partition after a tab closes. A later check or
+    // search can borrow a new guest only in the partition approved at login.
+    async function runSessionRequest(session, { kind, term }) {
+      const { item, view, signal, workspace, partition } = session;
+      if (!['probe', 'search', 'forum'].includes(kind) || signal.aborted) return { status: 'unavailable' };
+      if (view.isConnected && new URL(view.getURL()).origin === new URL(item.url).origin) {
+        return inBrowser(view, item, kind, term);
+      }
+      if (!workspace || !partition) return { status: 'guest' };
+      const bridge = window.dshDesktop.browser;
+      const reservation = await bridge.acquire(workspace);
+      const guest = document.createElement('webview');
+      let timer;
+      try {
+        if (reservation.partition !== partition || signal.aborted) return { status: 'guest' };
+        guest.setAttribute('partition', partition);
+        guest.setAttribute('name', reservation.lease);
+        guest.setAttribute('src', 'about:blank#' + reservation.lease);
+        guest.hidden = true;
+        await Promise.race([
+          new Promise((resolve, reject) => {
+            guest.addEventListener('dom-ready', () => {
+              guest.loadURL(item.url).then(resolve, reject);
+            }, { once: true });
+            document.body.append(guest);
+          }),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), 5500); }),
+        ]);
+        if (signal.aborted) return { status: 'unavailable' };
+        return await inBrowser(guest, item, kind, term);
+      } finally {
+        clearTimeout(timer);
+        guest.remove();
+        await bridge.release(reservation.lease);
+      }
+    }
+
+    function sidebarMessage(session, action, fields = {}) {
+      return postJson({ action, id: session.item.id, connection: session.connection, ...fields }, session.signal);
+    }
+
+    async function serveSession(session) {
+      while (!session.signal.aborted) {
+        const { closed, request } = await sidebarMessage(session, 'sidebar-poll');
+        if (closed) break;
+        if (!request) continue;
+        const reply = await runSessionRequest(session, request).catch(() => null) || { status: 'unavailable' };
+        await sidebarMessage(session, 'sidebar-result', {
+          key: request.key, status: reply.status, topics: reply.topics,
+        });
+        if (reply.status === 'guest') break;
+      }
+    }
+
+    function returnToPanel({ layout, sidebar, sessionId, tabId, fromChat }) {
+      if (fromChat) return;
+      if (layout?.panelInfo.getSnapshot().activePanelId !== null) return;
+      if (!tabId || (sidebar.mounted.getSnapshot() === sessionId && sidebar.active()?.id === tabId)) {
+        layout.selectPanel(PANEL_ID);
+      }
+    }
+
+    async function startLogin(item, fromChat = false) {
+      const id = item.id;
+      if (sessions.has(id) || !sourceSnapshot.masterEnabled) return;
+      const controller = new AbortController();
+      const session = { item, fromChat, controller, signal: controller.signal, connection: crypto.randomUUID(),
+        sidebar: clientContext.get('sidebarRight'), layout: clientContext.get('layout') };
+      sessions.set(id, session);
+      showLoginState(id, 'opening');
+      const timeout = setTimeout(() => controller.abort('timeout'), 15 * 60 * 1000);
+      let connected = false;
+      let message = null;
+      try {
+        await openLoginTab(session);
+        while (!session.signal.aborted && session.view?.isConnected) {
+          const start = Date.now();
+          // Navigation can replace the document while the check is in flight.
+          const check = await inBrowser(session.view, item, 'watch').catch(() => null);
+          if (session.signal.aborted) break;
+          if (check && sourceSnapshot.logins[id] === 'opening') showLoginState(id, 'waiting');
+          if (check?.status === 'ready') {
+            const payload = await sidebarMessage(session, 'sidebar-connect', { status: 'ready', latencyMs: Date.now() - start });
+            clearTimeout(timeout);
+            connected = true;
+            snapshotRevision++;
+            applyHostSnapshot(payload);
+            showLoginState(id, null);
+            returnToPanel(session);
+            await serveSession(session);
+            break;
+          }
+          await delay(check && check.status !== 'waiting' ? 5000 : 950);
+        }
+      } catch (error) {
+        if (!connected && !session.signal.aborted) {
+          message = error?.message === 'loginUnavailable' ? 'loginUnavailable' : 'loginFailed';
+          returnToPanel(session);
+        }
+      } finally {
+        clearTimeout(timeout);
+        if (sessions.get(id) === session) {
+          sessions.delete(id);
+          showLoginState(id, session.signal.reason === 'timeout' ? 'loginTimeout' : message);
+          if (connected && !session.signal.aborted) {
+            const payload = await sidebarMessage(session, 'sidebar-close').catch(() => null);
+            if (payload?.items) applyHostSnapshot(payload);
+            else if (item.roleKey) void loadSources();
+            else if (sourceSnapshot.tailExpanded) void reloadTailPage();
+          }
+        }
+      }
+    }
+    function disposeSourceClient() {
+      disposed = true;
+      snapshotRevision++;
+      clearSourcePoll();
+      for (const session of sessions.values()) session.controller.abort();
+      sessions.clear();
+    }
     function getEffectiveStatus(snapshot, item) {
       if (!snapshot.masterEnabled) return 'paused';
       if (!item.enabled) return 'disabled';
@@ -504,10 +972,19 @@ window.__ModuleLoader__.load({
       if (tone === 'checking') return 'var(--dsw-alias-brand-primary)';
       return 'var(--dsw-alias-state-idle-primary)';
     }
-    function statusMeta(t, status) {
+    function statusMeta(t, status, item) {
       switch (status) {
-        case 'ready': return { label: t('stateReady'), note: t('detailReady'), tone: 'good' };
-        case 'login_required': return { label: t('stateLogin'), note: t('detailLogin'), tone: 'warn' };
+        case 'ready': return {
+          label: t('stateReady'),
+          note: item?.loginReason === 'verified' ? t('detailLoginVerified') : t('detailReady'),
+          tone: 'good',
+        };
+        case 'login_required': return {
+          label: t('stateLogin'),
+          note: item?.loginReason === 'invalid' ? t('detailLoginInvalid')
+            : item?.loginReason === 'challenge_failed' ? t('detailLoginChallenge') : t('detailLogin'),
+          tone: 'warn',
+        };
         case 'offline': return { label: t('stateOffline'), note: t('detailOffline'), tone: 'bad' };
         case 'blocked': return { label: t('stateBlocked'), note: t('detailBlocked'), tone: 'warn' };
         case 'disabled': return { label: t('stateDisabled'), note: t('detailDisabled'), tone: 'idle' };
@@ -661,42 +1138,152 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function SourceRow({ t, item, snapshot }) {
-      const status = getEffectiveStatus(snapshot, item);
-      const meta = statusMeta(t, status);
+    // Match the structured result for this turn, never text or URLs written by
+    // the model. A later successful call in the same turn supersedes a prompt.
+    function needsForumLogin(chat, turn) {
+      const keys = chat.locations.getTurn(turn);
+      for (let i = keys.length - 1; i >= 0; i--) {
+        const node = chat.nodes.get(keys[i]);
+        if (node?.kind !== 'tool-call') continue;
+        const root = node.data.root;
+        if (root?.kind !== 'tool-result' || !['resourcehub_search', 'resourcehub_list_sources'].includes(root.name) || root.isError) continue;
+        for (const block of root.content || []) {
+          if (block.type !== 'text') continue;
+          try {
+            const result = JSON.parse(block.text);
+            return result?.action?.type === 'login' && result.action.id === 'csrin';
+          } catch { /* Unrelated or truncated tool output cannot trigger sign-in. */ }
+        }
+      }
+      return false;
+    }
+
+    function ForumTurn({ t, turn, useChat }) {
+      const requested = useChat((chat) => needsForumLogin(chat, turn));
+      return requested ? h(ForumLogin, { t }) : null;
+    }
+
+    function ForumLogin({ t }) {
+      const snapshot = useSourceState();
+      useEffect(() => { void loadSources(); }, []);
+      const item = snapshot.items.find((row) => row.id === 'csrin');
+      if (!snapshot.masterEnabled || !item?.enabled || !item.requiresLogin || !item.loginUrl) return null;
+      if (item.status === 'ready' && item.loginReason === 'verified') {
+        return h('div', { role: 'status', style: { fontSize: 13, opacity: 0.8 } }, t('forumVerified'));
+      }
+      const login = snapshot.logins.csrin;
+      const waiting = login === 'opening' || login === 'waiting';
+      return h('div', { style: { display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', margin: '6px 0' } },
+        h('button', {
+          type: 'button', disabled: waiting, title: t('loginHint'),
+          style: { font: 'inherit', fontSize: 13, fontWeight: 500, padding: '7px 14px', borderRadius: 9,
+            border: '1px solid color-mix(in srgb, currentColor 20%, transparent)', background: 'color-mix(in srgb, currentColor 5%, transparent)',
+            color: 'inherit', opacity: waiting ? 0.6 : 1, cursor: waiting ? 'default' : 'pointer' },
+          onClick: () => { void startLogin(item, true); },
+        }, waiting ? t(login === 'opening' ? 'loginOpening' : 'loginWaiting') : t('forumLogin')),
+        login && !waiting ? h('span', { role: 'alert' }, t(login)) : null,
+      );
+    }
+
+    function SourceRow({ t, item, snapshot, tail = false }) {
+      const status = tail && snapshot.masterEnabled ? item.status : getEffectiveStatus(snapshot, item);
+      const meta = statusMeta(t, status, item);
       const checked = snapshot.masterEnabled && item.enabled;
-      const showLatency = (status === 'ready' || status === 'login_required' || status === 'blocked') && typeof item.latencyMs === 'number';
-      const off = status === 'disabled' || status === 'paused';
-      return h('div', {
-        className: 'rh-sourceRow' + (off ? ' rh-sourceRowOff' : ''),
-        'data-source': item.id, 'data-status': status,
-      },
-        h('span', { className: 'rh-sourceIconBox' }, h(Glyph, { name: item.icon, size: 18 })),
-        h('div', { className: 'rh-sourceMain' },
-          h('div', { className: 'rh-sourceTitleRow' },
-            h('h4', { className: 'rh-sourceName' }, item.name),
-            h('span', { className: 'rh-sourceKind' }, t(item.kindKey)),
+      const showLatency = ['ready', 'login_required', 'blocked'].includes(status) && typeof item.latencyMs === 'number';
+      const login = snapshot.logins[item.id];
+      const waiting = login === 'waiting' || login === 'opening';
+      const loginText = t(login === 'opening' ? 'loginOpening' : waiting ? 'loginWaiting' : 'loginOpen');
+      const needsLogin = item.requiresLogin && (waiting || status === 'login_required');
+      const note = needsLogin && login && !waiting ? t(login) : meta.note;
+      const role = item.roleKey ? t(item.roleKey) : tail ? '' : item.roleText;
+      return h('div', { className: 'rh-sourceItem' },
+        h('div', {
+          className: 'rh-sourceRow' + (checked ? '' : ' rh-sourceRowOff') + (tail ? ' rh-tailRow' : ''),
+          'data-source': item.id, 'data-status': status,
+        },
+          h('span', { className: 'rh-sourceIconBox' }, h(Glyph, { name: item.icon, size: 18 })),
+          h('div', { className: 'rh-sourceMain' },
+            h('div', { className: 'rh-sourceTitleRow' },
+              h('h4', { className: 'rh-sourceName' }, item.name),
+              tail ? h('span', { className: 'rh-tailDomain', title: item.domain }, item.domain) : null,
+              h('span', { className: 'rh-sourceKind' }, t(item.kindKey)),
+            ),
+            h('p', { className: 'rh-sourceDesc' + (needsLogin && login && !waiting ? ' rh-loginError' : '') },
+              role ? role + ' · ' + note : note),
           ),
-          h('p', { className: 'rh-sourceDesc' }, (item.roleKey ? t(item.roleKey) : item.roleText) + ' · ' + meta.note),
-        ),
-        h('div', { className: 'rh-sourceControls' },
-          h('span', { className: 'rh-statusBadge rh-statusBadge-' + meta.tone },
-            h('span', { className: 'rh-sdot rh-sdot-' + meta.tone, 'aria-hidden': true }),
-            meta.label,
-            showLatency ? h('span', { className: 'rh-latency' }, item.latencyMs + ' ms') : null,
+          h('div', { className: 'rh-sourceControls' },
+            needsLogin ? h('button', {
+              type: 'button', className: 'rh-loginBtn', disabled: snapshot.busy || waiting,
+              'aria-label': loginText + ': ' + item.name,
+              title: t('loginHint'), onClick: () => startLogin(item),
+            }, loginText) : null,
+            h('span', { className: 'rh-statusBadge rh-statusBadge-' + meta.tone, role: 'status' },
+              h('span', { className: 'rh-sdot rh-sdot-' + meta.tone, 'aria-hidden': true }),
+              meta.label,
+              showLatency ? h('span', { className: 'rh-latency' }, item.latencyMs + ' ms') : null,
+            ),
+            h(SwitchControl, {
+              checked, disabled: !snapshot.masterEnabled || snapshot.busy,
+              onChange: () => toggleSourceItem(item.id),
+              label: t('toggleLabel') + ': ' + item.name,
+            }),
           ),
-          h(SwitchControl, {
-            checked, disabled: !snapshot.masterEnabled || snapshot.busy,
-            onChange: () => toggleSourceItem(item.id),
-            label: t('toggleLabel') + ': ' + item.name,
-          }),
         ),
       );
     }
 
+    function TailSection({ t, snapshot }) {
+      const total = Number(snapshot.meta?.tailTotal || 0);
+      if (!total) return null;
+      const pageSize = Number(snapshot.meta?.tailPageSize || 10);
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      const page = Math.max(1, Math.min(Number(snapshot.tailPage) || 1, totalPages));
+      const items = snapshot.tailPages?.[page] || [];
+      const loading = snapshot.tailLoadingPage === page;
+      const expanded = snapshot.tailExpanded === true;
+      const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
+      return h('section', { className: 'rh-tailSection' },
+        h('button', {
+          type: 'button', className: 'rh-tailToggle', 'aria-expanded': expanded, 'aria-controls': 'rh-tailPanel',
+          onClick: toggleTailExpanded,
+        },
+          h('span', { className: 'rh-tailTitle' }, t('tailTitle') + ' · ' + total),
+          h('span', { className: 'rh-tailHint' }, t('tailHint')),
+          h('span', { className: 'rh-tailChevron', 'aria-hidden': true }, expanded ? '▾' : '▸'),
+        ),
+        expanded ? h('div', { className: 'rh-tailPanel', id: 'rh-tailPanel' },
+          loading && !items.length ? h('p', { className: 'rh-tailLoading', role: 'status' },
+            h('span', { className: 'rh-tailLoadingDot', 'aria-hidden': true }),
+            t('tailLoading') + ' (' + page + ' / ' + totalPages + ')',
+          ) : null,
+          snapshot.tailError ? h('div', { className: 'rh-tailError', role: 'alert' },
+            h('span', null, t(items.length > 0 ? 'tailLoadErrorCached' : 'tailLoadError') + ' (' + snapshot.tailError + ')'),
+            h('button', { type: 'button', className: 'rh-refreshBtn', onClick: reloadTailPage },
+              h(Glyph, { name: 'refresh', size: 14 }), t('tailRetry')),
+          ) : null,
+          items.length > 0 ? h('div', { className: 'rh-tailList' },
+            items.map((item) => h(SourceRow, { key: item.id, t, item, snapshot, tail: true })),
+          ) : (!loading && !snapshot.tailError ? h('p', { className: 'rh-tailFootnote' }, t('tailEmpty')) : null),
+          totalPages > 1 ? h('div', { className: 'rh-pagination', role: 'navigation', 'aria-label': t('tailPageLabel') },
+            h('button', {
+              type: 'button', className: 'rh-pageBtn', disabled: page <= 1, onClick: () => goToTailPage(page - 1),
+            }, t('tailPrev')),
+            pageNumbers.map((number) => h('button', {
+              key: number, type: 'button', className: 'rh-pageBtn',
+              'aria-current': number === page ? 'page' : undefined,
+              'aria-label': t('tailPageLabel') + ' ' + number, onClick: () => goToTailPage(number),
+            }, String(number))),
+            h('button', {
+              type: 'button', className: 'rh-pageBtn', disabled: page >= totalPages, onClick: () => goToTailPage(page + 1),
+            }, t('tailNext')),
+          ) : null,
+          h('p', { className: 'rh-tailFootnote' }, t('tailFootnote')),
+        ) : null,
+      );
+    }
+
     function ListHeader({ t, summary }) {
-      const anyChecking = summary.masterEnabled && summary.counts.checking > 0;
-      const busy = anyChecking || summary.busy;
+      const busy = summary.busy || (summary.masterEnabled && (summary.meta.checking || !!checkingTailPage()));
       const pills = [];
       if (!summary.masterEnabled) {
         pills.push({ key: 'paused', tone: 'idle', label: t('statePaused') });
@@ -738,8 +1325,7 @@ window.__ModuleLoader__.load({
       const snapshot = useSourceState();
       const summary = summarizeSourceState(snapshot);
       const [, refreshLocale] = useState(0);
-      const anyChecking = summary.masterEnabled && summary.counts.checking > 0;
-      const working = anyChecking || summary.busy;
+      const working = summary.masterEnabled && summary.meta.checking;
 
       useEffect(() => {
         if (!getSourceState().loaded) void loadSources();
@@ -769,6 +1355,7 @@ window.__ModuleLoader__.load({
               snapshot.items.map((item) => h(SourceRow, { key: item.id, t, item, snapshot })),
             ) : null,
           ),
+          h(TailSection, { t, snapshot }),
           h('div', { className: 'rh-usageNote' },
             h(Glyph, { name: 'chat', size: 16 }),
             h('p', null, t('usageNote')),
@@ -780,10 +1367,16 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
+        disposed = false;
+        clientContext = ctx;
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'resourcehub: locale dictionaries');
         ctx.effect(() => () => disposeSourceClient(), 'resourcehub: clear source status poll timer');
         void loadSources();
         const t = ctx.locale.bind(NS);
+
+        ctx.slots.inject('conversation.chat.turnTail', () => ctx.slots.register({
+          name: 'conversation.chat.turnTail', id: 'dsh-resource-hub/login', locale: NS,
+        }, ({ turn, useChat }) => turn?.end && useChat ? h(ForumTurn, { t, turn: turn.turn, useChat }) : null));
 
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main', key: PANEL_ID, locale: NS,

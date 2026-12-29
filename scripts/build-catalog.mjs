@@ -38,7 +38,7 @@ const FILES = {
 // Curated order for the status panel and direct-query adapters. The long tail
 // stays available as compact site-search links and as model context.
 const TOP = [
-  { domain: 'cs.rin.ru', id: 'csrin', name: 'CS.RIN.RU', icon: 'chat', kind: 'forum', requiresLogin: true, categories: ['games', 'forum', 'patches'], role: '游戏补丁、资源帖与版本讨论', roleEn: 'Game patches, resource topics and version discussion', searchUrl: 'https://cs.rin.ru/forum/search.php?keywords={q}' },
+  { domain: 'cs.rin.ru', id: 'csrin', name: 'CS.RIN.RU', icon: 'chat', kind: 'forum', requiresLogin: true, categories: ['games', 'forum', 'patches'], role: '游戏补丁、资源帖与版本讨论', roleEn: 'Game patches, resource topics and version discussion', searchUrl: 'https://cs.rin.ru/forum/search.php?keywords={q}', adapter: 'csrin' },
   { domain: 'lrepacks.net', id: 'lrepacks', name: 'LRepacks', icon: 'window', kind: 'software', categories: ['software', 'repacks'], role: '软件 RePack 与便携版', roleEn: 'Software RePacks and portable builds', searchUrl: 'https://lrepacks.net/?do=search&subaction=search&story={q}' },
   { domain: 'soft98.ir', id: 'soft98', name: 'Soft98', icon: 'window', kind: 'software', categories: ['software', 'ddl'], role: '波斯语软件下载站，软件覆盖面广', roleEn: 'Persian software download site with broad coverage', searchUrl: 'https://soft98.ir/?s={q}' },
   { domain: 'worldofpcgames.com', id: 'worldofpcgames', name: 'World of PC Games', icon: 'stack', kind: 'direct', categories: ['games', 'software', 'ddl'], role: 'PC 游戏与软件资源；可直接抓取搜索页', roleEn: 'PC games and software; search page is directly readable', searchUrl: 'https://worldofpcgames.com/?s={q}', adapter: 'worldofpcgames' },

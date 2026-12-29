@@ -95,23 +95,65 @@ const host = {
   masterEnabled: false,
   items: Object.entries(siteNames).map(([id, name]) => ({
     id, name, enabled: true, status: 'pending', latencyMs: null, requiresLogin: id === 'csrin',
+    loginConfigured: false, credentialSource: null, loginReason: null,
+    url: id === 'csrin' ? 'https://cs.rin.ru/forum' : 'https://' + id + '.example',
+    loginUrl: id === 'csrin' ? 'https://cs.rin.ru/forum/ucp.php?mode=login' : 'https://' + id + '.example',
   })),
   posts: [],
   checks: [],
+  connected: false,
+  tailEnabled: new Set(),
+  pending: true,
+  tailRequests: [],
   snapshot() {
     return {
       ok: true, masterEnabled: this.masterEnabled,
       items: this.items.map((item) => ({ ...item })),
-      meta: { mock: false, checking: this.items.some((item) => item.status === 'checking'), catalogTotal: 90, topTotal: 7 },
+      meta: {
+        mock: false, checking: this.items.some((item) => item.status === 'checking'),
+        catalogTotal: 90, topTotal: 7, tailTotal: 83, tailPageSize: 10,
+      },
+    };
+  },
+  tailSnapshot(page) {
+    const start = (page - 1) * 10;
+    const count = Math.min(10, 83 - start);
+    const items = Array.from({ length: count }, (_, index) => {
+      const number = start + index + 1;
+      return {
+        id: 'tail-' + number,
+        name: 'Tail Site ' + number,
+        domain: 'tail' + number + '.example',
+        icon: 'book', kind: 'direct', categories: ['games'],
+        requiresLogin: false, role: 'Long-tail site ' + number,
+        loginUrl: 'https://tail' + number + '.example/',
+        enabled: this.tailEnabled.has('tail-' + number),
+        status: this.pending && page === 1 ? 'checking' : page === 2 && index === 0 ? 'offline' : 'ready',
+        latencyMs: page === 2 && index === 0 ? null : 100 + number,
+        checkedAt: new Date().toISOString(),
+        detail: null, loginConfigured: false, credentialSource: null,
+        environmentConfigured: false, loginReason: null,
+      };
+    });
+    return {
+      ...this.snapshot(),
+      tailPage: { page, pageSize: 10, total: 83, totalPages: 9, items },
     };
   },
   startCheck(delay = 30) {
     for (const item of this.items) { item.status = 'checking'; item.latencyMs = null; }
     setTimeout(() => {
       for (const item of this.items) {
-        const [status, latencyMs] = finalStatus[item.id];
-        item.status = status;
-        item.latencyMs = latencyMs;
+        if (item.id === 'csrin' && item.loginConfigured) {
+          item.status = 'ready';
+          item.latencyMs = 310;
+          item.loginReason = 'verified';
+        } else {
+          const [status, latencyMs] = finalStatus[item.id];
+          item.status = status;
+          item.latencyMs = latencyMs;
+          if (item.id === 'csrin') item.loginReason = status === 'login_required' ? 'missing' : null;
+        }
       }
     }, delay);
   },
@@ -120,7 +162,7 @@ const calls = [];
 async function fakeFetch(url, options = {}) {
   calls.push({ url, method: options.method || 'GET', headers: options.headers || {}, body: options.body });
   assert.equal(url, '/resource-hub/api/sources');
-  assert.equal(options.headers['X-ResourceHub-Client'], 'dsh-ui/0.3.3');
+  assert.equal(options.headers['X-ResourceHub-Client'], 'dsh-ui/0.5.0');
   if ((options.method || 'GET') === 'GET') {
     host.checks.push(Date.now());
     return jsonResponse(host.snapshot());
@@ -132,12 +174,36 @@ async function fakeFetch(url, options = {}) {
     host.masterEnabled = body.enabled;
     if (host.masterEnabled) host.startCheck(); else host.items.forEach((item) => { item.status = 'pending'; });
   } else if (body.action === 'toggle-source') {
+    if (body.id.startsWith('tail-')) {
+      if (body.enabled) host.tailEnabled.add(body.id); else host.tailEnabled.delete(body.id);
+      return jsonResponse(host.tailSnapshot(1));
+    }
     const item = host.items.find((entry) => entry.id === body.id);
     assert(item);
     item.enabled = body.enabled;
   } else if (body.action === 'refresh') {
     assert.equal(host.masterEnabled, true);
     host.startCheck();
+  } else if (body.action === 'load-tail-page') {
+    host.tailRequests.push({ page: body.page, force: body.force === true });
+    return jsonResponse(host.tailSnapshot(body.page));
+  } else if (body.action === 'tail-status') {
+    return jsonResponse(host.tailSnapshot(body.page));
+  } else if (body.action === 'sidebar-connect') {
+    assert.equal(body.status, 'ready');
+    assert.equal(body.cookie, undefined);
+    host.connected = true;
+    Object.assign(host.items[0], {
+      status: 'ready', loginConfigured: true, credentialSource: 'dsh', loginReason: 'verified',
+    });
+  } else if (body.action === 'sidebar-poll') {
+    if (!host.requestedTopic) {
+      host.requestedTopic = true;
+      return jsonResponse({ request: { key: 'test', kind: 'forum', term: 'Stardew Valley' } });
+    }
+    return new Promise(() => {});
+  } else if (body.action === 'sidebar-result') {
+    host.topicReply = body;
   } else {
     assert.fail('unexpected action ' + body.action);
   }
@@ -145,9 +211,45 @@ async function fakeFetch(url, options = {}) {
 }
 
 (async () => {
+  const tabs = [];
+  let pageReady = false;
+  let currentPanel = 'resource-hub';
+  let siteChecks = 0;
+  const page = { querySelector(selector) { return pageReady && selector.includes('mode=logout'); } };
+  const searchLinks = [
+    './viewtopic.php?t=123&sid=redacted', './viewtopic.php?t=123',
+    'https://other.invalid/forum/viewtopic.php?t=4', './viewtopic.php?t=bad',
+  ].map((href) => ({ getAttribute: () => href, textContent: 'Stardew Valley' }));
+  const discussion = { querySelector: () => null, querySelectorAll: () => [],
+    textContent: 'This is an actual forum post about the game. https://other.invalid/download' };
+  const view = {
+    isConnected: true, getURL: () => 'https://cs.rin.ru/forum/', getAttribute: () => 'approved',
+    executeJavaScript: (script) => vm.runInNewContext(script, {
+      document: page, location: new URL(view.getURL()), URL, AbortSignal,
+      DOMParser: class { parseFromString(path) {
+        if (path === '/forum/search.php') return { ...page, querySelectorAll: () => searchLinks };
+        if (path === '/forum/viewtopic.php') return { ...page, querySelectorAll: () => [discussion] };
+        return page;
+      } },
+      fetch: async (url, options) => {
+        const target = new URL(url);
+        assert.equal(target.origin, 'https://cs.rin.ru');
+        assert.equal(options.credentials, 'same-origin');
+        assert.equal(options.mode, 'same-origin');
+        if (target.pathname === '/forum/') siteChecks++;
+        else if (target.pathname === '/forum/search.php') assert.equal(target.searchParams.get('keywords'), 'Stardew Valley');
+        else assert.equal(url, 'https://cs.rin.ru/forum/viewtopic.php?t=123');
+        return { ok: true, text: async () => target.pathname };
+      },
+    }),
+  };
   let sandbox = {
-    window: { __ModuleLoader__: { load(def) { captured = def; } } },
-    console, setTimeout, clearTimeout, fetch: fakeFetch,
+    window: { requestAnimationFrame: (cb) => setTimeout(cb, 1), __ModuleLoader__: { load(def) { captured = def; } }, dshDesktop: { browser: {} }, CSS: { escape: String } },
+    document: { querySelector(selector) {
+      assert.equal(selector, '[data-sidebar-right-session="chat"] [data-sidebar-right-tab="tab1"] webview[data-sidebar-browser-frame]');
+      return view;
+    } },
+    crypto, URL, AbortController, console, setTimeout, clearTimeout, fetch: fakeFetch,
   };
   vm.runInNewContext(code, sandbox);
   const client = captured.factory((name) => {
@@ -155,7 +257,16 @@ async function fakeFetch(url, options = {}) {
     throw new Error('unexpected module ' + name);
   });
   const reg = {};
+  const services = {
+    layout: { selectPanel(id) { currentPanel = id; }, panelInfo: { getSnapshot: () => ({ activePanelId: currentPanel }) } },
+    sidebarRight: {
+      mounted: { getSnapshot: () => currentPanel === null ? 'chat' : undefined },
+      active: () => tabs.at(-1),
+      openTab(kind, { params }) { tabs.push({ kind, id: 'tab' + (tabs.length + 1), url: params.url }); },
+    },
+  };
   const ctx = {
+    get: (name) => services[name],
     locale: {
       register() { return () => {}; }, bind() { return (key) => key; }, subscribe() { return () => {}; },
     },
@@ -244,6 +355,117 @@ async function fakeFetch(url, options = {}) {
   assert(String(dot.props.fill).includes('idle'), 'paused dot returns to idle');
   assert(calls.some((call) => call.method === 'POST' && JSON.parse(call.body).action === 'refresh'), 'refresh went through Host API');
 
-  console.log('client smoke OK: Host-backed load, live probing/polling, login/blocked/offline display, source toggle, refresh, pause, sidebar badge');
+  await find(tree, (n) => n.props?.['aria-label'] === 'masterSwitchLabel')[0].props.onClick();
+  await wait(730);
+  const loginButtons = () => find(render(() => reg.main.renderFn()), (n) => n.props?.className === 'rh-loginBtn');
+  assert.equal(loginButtons().length, 1, 'one sign-in action for CS.RIN.RU');
+  assert.equal(find(render(() => reg.main.renderFn()), (n) => n.type === 'a' || n.type === 'form').length, 0);
+  const loginResult = { source: 'csrin', error: 'login_required', action: { type: 'login', id: 'csrin' } };
+  const reply = (name = 'resourcehub_search', results = [loginResult]) => render(() =>
+    reg['conversation.chat.turnTail'].renderFn({
+      turn: { turn: 3, end: {} },
+      useChat: select => select({
+        locations: { getTurn(turn) { assert.equal(turn, 3); return Object.keys(results); } },
+        nodes: { get: key => ({ kind: 'tool-call', data: { root: {
+          kind: 'tool-result', name, content: [{ type: 'text', text: JSON.stringify(results[key]) }],
+        } } }) },
+      }),
+    }));
+  const replyButtons = () => find(reply(), (n) => n.type === 'button');
+  assert.equal(reply('other_tool'), null);
+  assert(textOf(reply('resourcehub_list_sources', [{ action: loginResult.action }])).includes('forumLogin'));
+  assert.equal(reply('resourcehub_list_sources', [{ ok: true }]), null);
+  assert(textOf(reply('resourcehub_search', [{ action: loginResult.action, fallback_reason: 'login_required' }])).includes('forumLogin'));
+  assert.equal(reply('resourcehub_search', [{ source: 'csrin', ok: true }]), null);
+  assert.equal(reply('resourcehub_search', [loginResult, { source: 'csrin', ok: true }]), null);
+  assert.equal(reply('resourcehub_search', [{ ...loginResult, action: { type: 'login', id: 'other' } }]), null);
+  assert.equal(replyButtons().length, 1);
+  assert(textOf(replyButtons()[0]).includes('forumLogin'));
+  const signIn = loginButtons()[0].props.onClick;
+  void signIn();
+  assert.equal(loginButtons()[0].props.disabled, true, 'click disables sign-in immediately');
+  assert.equal(replyButtons()[0].props.disabled, true);
+  replyButtons()[0].props.onClick();
+  await wait(90);
+  assert.deepEqual(tabs, [{ kind: 'browser', id: 'tab1', url: 'https://cs.rin.ru/forum/ucp.php?mode=login' }]);
+  assert.equal(currentPanel, null);
+  assert(textOf(loginButtons()[0]).includes('loginWaiting'));
+  assert.equal(host.connected, false, 'guest page cannot mark the source ready');
+  pageReady = true;
+  await wait(1100);
+  tree = render(() => reg.main.renderFn());
+  assert.equal(siteChecks, 1, 'confirm login with a same-origin request');
+  assert.equal(host.connected, true);
+  assert.equal(host.topicReply.status, 'ready');
+  assert.deepEqual(host.topicReply.topics, [
+    { id: '123', title: 'Stardew Valley', excerpt: 'This is an actual forum post about the game.' },
+  ]);
+  assert.equal(currentPanel, 'resource-hub');
+  assert.equal(loginButtons().length, 0, 'verified sign-in removes the action');
+  assert(textOf(tree).includes('detailLoginVerified'));
+  assert.equal(replyButtons().length, 0);
+  assert(textOf(reply()).includes('forumVerified'));
+  assert(!host.posts.some((post) => 'cookie' in post || post.action === 'browser-login'));
+
+  // Long-tail sites: expandable, 10 per page, lazily loaded and cached by page.
+  assert.equal(host.tailRequests.length, 0, 'collapsed tail sites are not probed at startup');
+  let tailToggle = find(tree, (n) => n.props && n.props.className === 'rh-tailToggle')[0];
+  assert(tailToggle, 'long-tail expansion control is present');
+  assert.equal(tailToggle.props['aria-expanded'], false);
+  assert(!textOf(tree).includes('Tail Site 1'), 'long-tail rows stay hidden while collapsed');
+  await tailToggle.props.onClick();
+  await tick();
+  tree = render(() => reg.main.renderFn());
+  assert.deepEqual(host.tailRequests, [{ page: 1, force: false }], 'expanding loads only the first page');
+  let tailRows = find(tree, (n) => n.props && String(n.props.className).includes('rh-tailRow'));
+  assert.equal(tailRows.length, 10, 'long-tail page size is ten');
+  text = textOf(tree);
+  assert(text.includes('Tail Site 1') && text.includes('Tail Site 10') && !text.includes('Tail Site 11'));
+  assert.equal(find(tree, (n) => n.props && n.props.className === 'rh-tailToggle')[0].props['aria-expanded'], true);
+
+  assert(tailRows.every((row) => row.props['data-status'] === 'checking'), 'all rows render before probe completion');
+  const tailSwitches = () => find(render(() => reg.main.renderFn()), (n) =>
+    n.props?.role === 'switch' && n.props['aria-label'].includes('Tail Site'));
+  assert.equal(tailSwitches().length, 10);
+  assert(tailSwitches().every((button) => button.props['aria-checked'] === false));
+  host.pending = false;
+  await wait(720);
+  tree = render(() => reg.main.renderFn());
+  assert(host.posts.some((post) => post.action === 'tail-status'), 'tail-only checks drive the poll');
+  assert(find(tree, (n) => n.props?.['data-source'] === 'tail-1')[0].props['data-status'] === 'ready');
+  await tailSwitches()[0].props.onClick();
+  assert.deepEqual(host.posts.at(-1), { action: 'toggle-source', id: 'tail-1', enabled: true });
+  assert.equal(tailSwitches()[0].props['aria-checked'], true);
+
+  let pageButtons = find(tree, (n) => n.props && String(n.props.className).includes('rh-pageBtn'));
+  let pageTwo = pageButtons.find((n) => String(textOf(n)).trim() === '2');
+  assert(pageTwo, 'pagination exposes page 2');
+  await pageTwo.props.onClick();
+  await tick();
+  tree = render(() => reg.main.renderFn());
+  assert.deepEqual(host.tailRequests.at(-1), { page: 2, force: false }, 'next page is loaded on demand');
+  tailRows = find(tree, (n) => n.props && String(n.props.className).includes('rh-tailRow'));
+  assert.equal(tailRows.length, 10);
+  assert(textOf(tree).includes('Tail Site 11') && textOf(tree).includes('stateOffline 1'), 'loaded page shows its retained statuses');
+  const requestsAfterPage2 = host.tailRequests.length;
+
+  pageButtons = find(tree, (n) => n.props && String(n.props.className).includes('rh-pageBtn'));
+  let pageOne = pageButtons.find((n) => String(textOf(n)).trim() === '1');
+  await pageOne.props.onClick();
+  tree = render(() => reg.main.renderFn());
+  assert.equal(host.tailRequests.length, requestsAfterPage2, 'returning to page 1 uses cached state');
+  assert(textOf(tree).includes('Tail Site 1') && textOf(tree).includes('detailReady'));
+  assert(tailSwitches()[0].props['aria-checked']);
+
+  tailToggle = find(tree, (n) => n.props && n.props.className === 'rh-tailToggle')[0];
+  await tailToggle.props.onClick();
+  tree = render(() => reg.main.renderFn());
+  assert(!textOf(tree).includes('Tail Site 1'), 'collapsing hides loaded rows');
+  await find(tree, (n) => n.props && n.props.className === 'rh-tailToggle')[0].props.onClick();
+  tree = render(() => reg.main.renderFn());
+  assert.equal(host.tailRequests.length, requestsAfterPage2, 'reopening keeps loaded page cache without refetch');
+  assert(textOf(tree).includes('Tail Site 1'), 'cached long-tail rows reappear immediately');
+
+  console.log('client smoke OK: Host-backed load, live probing/polling, source toggles, refresh, pause, DSH sidebar verification and automatic return, lazy paginated long-tail cache, sidebar badge');
   process.exit(0);
 })().catch((error) => { console.error(error); process.exit(1); });

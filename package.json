@@ -1,6 +1,6 @@
 {
   "name": "dsh-resource-hub",
-  "version": "0.3.3",
+  "version": "0.5.0",
   "type": "module",
   "license": "MIT",
   "author": "QzxLearn",
@@ -20,31 +20,35 @@
     "resource-search",
     "catalog"
   ],
-  "main": "./host-v033.js",
-  "description": "ResourceHub: live source status/switches plus conversation-driven resource search for DSH.",
+  "main": "./index.js",
+  "description": "Search resources in DSH chat, check available sources and sign in to CS.RIN.RU in the desktop sidebar.",
   "scripts": {
-    "test": "node tests/core.test.mjs && node tests/smoke.cjs",
-    "build:catalog": "node scripts/build-catalog.mjs"
+    "test": "node tests/core.test.mjs && node tests/smoke.cjs && node tests/host.test.mjs",
+    "build:catalog": "node scripts/build-catalog.mjs",
+    "release:pack": "npm test && node scripts/pack.mjs"
   },
   "exports": {
-    ".": "./host-v033.js",
+    ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
   },
   "files": [
-    "host-v033.js",
-    "core-v033.js",
+    "index.js",
+    "core.js",
     "client.js",
-    "data",
-    "scripts",
+    "data/catalog.json",
     "cordis.patch.yml",
     "locale/*.json",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/API.md",
     "icon.svg",
     "README.md",
-    "LICENSE",
-    "docs",
-    "tests"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {
@@ -60,6 +64,8 @@
     }
   },
   "engines": {
+    "node": ">=22",
     "dsh": "^0.3.0-rc.5"
-  }
+  },
+  "icon": "./icon.svg"
 }

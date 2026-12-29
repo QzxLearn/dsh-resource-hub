@@ -5,3 +5,21 @@ node_modules/
 .DS_Store
 Thumbs.db
 cookie*.txt
+
+# Local state, private credentials and development-only helpers
+.env.*
+!.env.example
+.dsh/
+.npmrc
+*.pem
+*.key
+*.pfx
+*.har
+*.local.json
+cookies*.json
+/browser-cookies.js
+/scripts/browser-cookie-helper.ps1
+
+# Generated release assets
+/dist/
+*.tgz

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T06:49:18.354Z",
+  "generatedAt": "2026-12-29T08:50:09.765Z",
   "provenance": {
     "primary": [
       "fmhy/edit docs/gaming.md + downloading.md",
@@ -28,8 +28,8 @@
       {
         "file": "privateers-download.md",
         "url": "https://raw.githubusercontent.com/privateersclub/wiki/master/docs/download.md",
-        "bytes": 5028,
-        "sha256": "1cd457504afcbf48450f7f6f4473d4871a08637ed322ad49dec6ccb4150e3285"
+        "bytes": 4991,
+        "sha256": "0c17a4f7e435bb23c589e205eb6e77dc576500b0488c5f28e940f07dfb95ac37"
       },
       {
         "file": "privateers-software.md",
@@ -96,7 +96,7 @@
       "roleEn": "Game patches, resource topics and version discussion",
       "searchUrl": "https://cs.rin.ru/forum/search.php?keywords={q}",
       "searchable": true,
-      "adapter": null,
+      "adapter": "csrin",
       "description": "- Download / Sign-Up / PW: cs.rin.ru / csrin.org / .onion",
       "sources": [
         "fmhy-gaming.md",
