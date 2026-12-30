@@ -1,0 +1,4 @@
+interface:
+  display_name: "ResourceHub 发版"
+  short_description: "检查本地凭证与打包范围，测试、推送并验证 GitHub Release"
+  default_prompt: "请用 $resourcehub-release 完成 ResourceHub 发版并核对 GitHub 发布资产。"

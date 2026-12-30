@@ -1,6 +1,6 @@
 {
   "name": "dsh-resource-hub",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "license": "MIT",
   "author": "QzxLearn",
@@ -23,7 +23,7 @@
   "main": "./index.js",
   "description": "Search resources in DSH chat, check available sources and sign in to CS.RIN.RU in the desktop sidebar.",
   "scripts": {
-    "test": "node tests/core.test.mjs && node tests/smoke.cjs && node tests/host.test.mjs",
+    "test": "node tests/core.test.mjs && node tests/smoke.cjs && node tests/host.test.mjs && node tests/release.test.mjs",
     "build:catalog": "node scripts/build-catalog.mjs",
     "release:pack": "npm test && node scripts/pack.mjs"
   },
@@ -38,6 +38,7 @@
   "files": [
     "index.js",
     "core.js",
+    "forum-login.js",
     "client.js",
     "data/catalog.json",
     "cordis.patch.yml",

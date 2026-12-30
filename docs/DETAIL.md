@@ -7,9 +7,13 @@ Search for games and software, summarize forum discussions and check source avai
 1. Open **Resource search** in the sidebar and turn on the master switch. The seven common sources update individually.
 2. In chat, ask “Which enabled sources are available? Which can you search directly?”
 3. Try “Find Stardew Valley resources and summarize the forum posts with links.”
-4. To sign in, click **Sign in to CS.RIN.RU** below the reply. Complete sign-in in the DSH Desktop sidebar browser. When the button disappears, ask the assistant to retry.
+4. Follow the progress above the composer. An active session goes straight to search. Otherwise DSH Desktop tries your saved login once. If you need to take over, the sidebar opens and the local file path appears above the composer. Verification resumes your original query.
 
-ResourceHub checks CS.RIN.RU first. If sign-in is missing, the forum is unavailable or there is no match, it searches other enabled, reachable sources. Ask to search only CS.RIN.RU to keep a request on that forum.
+ResourceHub pauses the tool during sign-in. Cancellation, timeout or a missing desktop client ends the turn. Other enabled sources can still be used when the forum is disabled, unavailable or has no match. Ask to search only CS.RIN.RU to keep a request on that forum.
+
+## Local login
+
+Choose **Save and fill on the right** in the plugin and finish signing in on the forum. Saving allows automatic sign-in next time. The plugin does not capture credentials typed into the forum. Under **Resource search → CS.RIN.RU → Manage local login**, you can view, update or remove your login. The file is encrypted and requires the original desktop profile. Avoid revealing it during screen sharing.
 
 ## Manage sources
 

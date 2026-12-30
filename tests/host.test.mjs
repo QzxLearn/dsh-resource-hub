@@ -8,6 +8,8 @@ import { Readable } from 'node:stream';
 const tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'resource-hub-host-test-'));
 process.env.DSH_HOME = tempHome;
 delete process.env.RESOURCEHUB_COOKIE_CSRIN;
+delete process.env.RESOURCEHUB_CSRIN_CREDENTIALS;
+delete process.env.RESOURCEHUB_CSRIN_CREDENTIALS_FILE;
 
 const csGuest = '<form method="post" action="./ucp.php?mode=login&amp;sid=x"><input name="username"><input type="password" name="password"></form>';
 const csLoggedIn = '<a href="./ucp.php?mode=logout&amp;sid=x">Logout [ tester ]</a>';
@@ -21,18 +23,6 @@ globalThis.fetch = async (input, options = {}) => {
   const host = new URL(url).hostname.replace(/^www\./, '');
   if (host !== 'cs.rin.ru') return new Response('<html>reachable</html>', { status: 200 });
   const cookie = String(options.headers?.cookie || '');
-  if (url.includes('/securitycheck/')) {
-    const original = new URL(url);
-    original.pathname = original.pathname.replace(/^\/securitycheck/, '');
-    return new Response(null, { status: 302, headers: { location: original.href } });
-  }
-  if (!cookie.includes('securitytoken=')) {
-    return new Response(`<title>CS RIN - Security check</title><script>
-      // /securitycheck/forum/
-      document.cookie = "securitytoken=testtoken12345; path=/; secure";
-      document.cookie = "securitytoken_expiration=1798613776; path=/; secure";
-    </script>`, { status: 401 });
-  }
   const loggedIn = cookie.includes('csrinru_phpbb3_u=42') && cookie.includes('csrinru_phpbb3_k=synthetic-test-value');
   if (url.includes('/search.php')) return new Response(loggedIn ? csSearch : csGuest, { status: 200 });
   return new Response(loggedIn ? csLoggedIn : csGuest, { status: 200 });
@@ -53,11 +43,15 @@ const host = await import('../index.js');
 const cleanups = [];
 const tools = new Map();
 let route;
+let guard;
 const ctx = {
   inject(names, run) { run(this); },
   get(name) { return name === 'credentials' ? credentials : undefined; },
   credentials,
-  tools: { register(definition) { tools.set(definition.name, definition); return () => tools.delete(definition.name); } },
+  tools: {
+    guard(callback) { guard = callback; return () => { guard = null; }; },
+    register(definition) { tools.set(definition.name, definition); return () => tools.delete(definition.name); },
+  },
   webServer: { register(registration) { route = registration; return () => {}; } },
   effect(fn) {
     const cleanup = fn();
@@ -71,11 +65,11 @@ assert(list, 'source availability tool is registered');
 assert(tool, 'resourcehub_search tool is registered');
 assert(route && route.path === '/resource-hub/api/sources' && route.auth === 'required', 'owner-auth source API is registered');
 
-async function request(method, body) {
+async function request(method, body, kind = 'owner', client = true) {
   const payload = body === undefined ? [] : [Buffer.from(JSON.stringify(body))];
   const req = Readable.from(payload);
   req.method = method;
-  req.headers = { 'x-resourcehub-client': 'dsh-ui/0.5.0' };
+  req.headers = client ? { 'x-resourcehub-client': 'dsh-ui/0.6.0' } : {};
   let status;
   let responseBody = '';
   let finished;
@@ -84,7 +78,7 @@ async function request(method, body) {
     writeHead(code) { status = code; },
     end(text) { responseBody += text || ''; finished(); },
   };
-  await route.handler(req, res, { principal: { kind: 'owner' } });
+  await route.handler(req, res, { principal: { kind } });
   await done;
   return { status, body: JSON.parse(responseBody) };
 }
@@ -105,7 +99,10 @@ assert.equal(result.body.masterEnabled, true);
 assert(result.body.items.some((item) => item.status === 'checking'));
 
 const forumArgs = { query: 'CS RIN RU Adobe', keywords: ['Adobe'] };
-const signedOut = JSON.parse(await tool.execute(forumArgs, {}));
+let concluded = 0;
+const concludeTurn = () => { concluded++; };
+const signedOut = JSON.parse(await tool.execute(forumArgs, { concludeTurn }));
+assert.equal(concluded, 1, 'no client means no further inference');
 assert.equal(signedOut.error, 'login_required');
 assert.deepEqual(signedOut.action, { type: 'login', id: 'csrin' });
 assert(!signedOut.sites_context && !signedOut.top_search_links);
@@ -229,9 +226,99 @@ await sidebar('connect', { status: 'ready' });
 const [unavailable] = await Promise.all([tool.execute({ query: 'Adobe' }, {}), serve('forum', 'unavailable')]);
 assert.equal(JSON.parse(unavailable).fallback_reason, 'forum_unavailable');
 assert(!JSON.parse(unavailable).action && !JSON.parse(unavailable).sites_context);
-const [expired] = await Promise.all([tool.execute(forumArgs, {}), serve('forum', 'guest')]);
+const [expired] = await Promise.all([tool.execute({ query: 'Adobe' }, { concludeTurn }), serve('forum', 'guest')]);
 assert.equal(JSON.parse(expired).error, 'login_required');
+assert.equal(concluded, 2);
 assert.equal(host.getSourceSnapshot().items[0].status, 'login_required');
+
+// A live desktop session holds the original call until verification. No tool
+// results or queries are exposed over the local sign-in notification channel.
+const sessionId = 'active-conversation';
+const exec = { agent: { session: { id: sessionId } }, concludeTurn, toolStep: {} };
+async function watch(seen, phase = null) {
+  const { body } = await request('POST', { action: 'sidebar-login-watch', sessionId, seen, phase });
+  assert.deepEqual(Object.keys(body).sort(), ['ok', 'phase', 'requestId']);
+  return !body.requestId && !seen && body.phase ? watch(seen, body.phase) : body;
+}
+const prompt = watch();
+let settled = false;
+const pending = tool.execute({ query: 'Adobe' }, exec).then((value) => { settled = true; return JSON.parse(value); });
+const { requestId } = await prompt;
+assert(requestId);
+assert(!settled);
+assert.equal((await sidebar('connect', { requestId, status: 'guest' })).status, 422);
+await request('POST', { action: 'sidebar-login-cancel', requestId: crypto.randomUUID() });
+assert(!settled);
+const verified = watch(requestId, 'checking');
+await sidebar('connect', { requestId, status: 'ready' });
+assert.equal((await verified).requestId, null);
+await serve('forum', 'ready');
+assert.equal((await pending).items[0].source_id, 'csrin');
+assert.equal(concluded, 2, 'normal execution continues after login');
+assert.equal(guard(exec), undefined);
+
+const nextPrompt = watch();
+const retry = tool.execute({ query: 'Adobe' }, exec);
+await serve('forum', 'guest');
+const next = await nextPrompt;
+assert(next.requestId && next.requestId !== requestId);
+await request('POST', { action: 'sidebar-login-cancel', requestId: next.requestId });
+assert.equal(JSON.parse(await retry).error, 'login_required');
+assert.equal(concluded, 3, 'dismissal ends the turn');
+assert(guard({ ...exec, name: 'web_search' }), 'queued tools in the cancelled step cannot run');
+assert.equal(guard({ ...exec, toolStep: {} }), undefined, 'later steps are unaffected');
+const controller = new AbortController();
+const cancelled = tool.execute(forumArgs, { ...exec, signal: controller.signal });
+const active = await watch();
+controller.abort();
+await assert.rejects(cancelled, { name: 'AbortError' });
+assert.equal((await watch(active.requestId)).requestId, null);
+
+const local = (op, fields) => request('POST', { action: 'sidebar-account-' + op, ...fields });
+const file = path.join(tempHome, 'resource-hub', 'csrin.credentials.json');
+assert.deepEqual((await local('info')).body, { ok: true, file, saved: false });
+assert.equal((await request('POST', { action: 'sidebar-account-read' }, 'guest')).status, 403);
+assert.equal((await request('POST', { action: 'sidebar-account-read' }, 'owner', false)).status, 403);
+assert.equal((await local('save', { record: { username: 'secret', password: 'secret' } })).status, 503);
+assert(!fs.existsSync(file));
+const record = { version: 1, iv: crypto.getRandomValues(Buffer.alloc(12)).toString('base64'),
+  data: crypto.getRandomValues(Buffer.alloc(60)).toString('base64') };
+assert.equal((await local('save', { record: { ...record, password: 'ignored' }, file: 'invalid' })).body.saved, true);
+assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), record);
+assert.deepEqual((await local('read')).body.record, record);
+assert(!(await local('info')).body.record);
+assert(!JSON.stringify(host.getSourceSnapshot()).includes('csrin.credentials'));
+assert(!JSON.stringify(signedOut).includes(tempHome));
+await local('remove');
+assert(!fs.existsSync(file));
+const alternate = path.join(tempHome, 'another', 'custom.credentials.json');
+process.env.RESOURCEHUB_CSRIN_CREDENTIALS_FILE = alternate;
+assert.equal((await local('save', { record })).body.file, alternate);
+assert(fs.existsSync(alternate) && !fs.existsSync(file));
+const supplied = { ...record, iv: crypto.getRandomValues(Buffer.alloc(12)).toString('base64') };
+process.env.RESOURCEHUB_CSRIN_CREDENTIALS = JSON.stringify(supplied);
+assert.deepEqual((await local('info')).body, { ok: true, saved: true, environment: true });
+assert.deepEqual((await local('read')).body.record, supplied);
+for (const op of ['save', 'remove']) {
+  assert.equal((await local(op, { record })).body.error.code, 'credential_read_only');
+}
+const guarded = JSON.stringify([(await request('GET')).body, await list.execute({ scope: 'enabled' }, {}),
+  await tool.execute(forumArgs, {})]);
+assert(!guarded.includes(supplied.data) && !guarded.includes(supplied.iv) && !guarded.includes('custom.credentials'));
+process.env.RESOURCEHUB_CSRIN_CREDENTIALS = JSON.stringify({ password: 'do-not-echo' });
+const invalidEnv = await local('read');
+assert.equal(invalidEnv.status, 503);
+assert(!JSON.stringify(invalidEnv).includes('do-not-echo'));
+delete process.env.RESOURCEHUB_CSRIN_CREDENTIALS;
+assert.deepEqual((await local('read')).body.record, record);
+await local('remove');
+assert(!fs.existsSync(alternate));
+for (const invalid of ['relative.credentials.json', path.join(tempHome, 'resource-hub', 'state.json')]) {
+  process.env.RESOURCEHUB_CSRIN_CREDENTIALS_FILE = invalid;
+  assert.equal((await local('remove')).status, 503);
+  assert.equal((await local('save', { record })).status, 503);
+}
+delete process.env.RESOURCEHUB_CSRIN_CREDENTIALS_FILE;
 let inFlight = 0, peak = 0, checks = 0;
 globalThis.fetch = async (...args) => {
   peak = Math.max(peak, ++inFlight);

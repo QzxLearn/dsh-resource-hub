@@ -12,6 +12,36 @@ window.__ModuleLoader__.load({
     const zh = {
       forumLogin: '登录 CS.RIN.RU',
       forumVerified: 'CS.RIN.RU 登录已验证，可以继续查询。',
+      forumPaused: '请在右侧完成登录，验证通过后会自动继续查询。',
+      forumManual: '请在右侧登录 CS.RIN.RU。',
+      loginCheck: '检查登录状态',
+      loginLocal: '检查本地账密',
+      loginAuto: '使用已保存的账密登录',
+      loginManual: '等待你登录',
+      loginSearch: '查询资源',
+      loginNeeded: '未登录',
+      loginApproved: '已登录',
+      loginTryManual: '未能自动登录，请在右侧完成验证或更新账密。',
+      cancelLogin: '取消等待',
+      accountFile: '本地加密文件',
+      accountEnv: '环境变量提供的加密凭证 · 只读',
+      accountMissing: '本地保存位置 · 尚未创建',
+      accountHint: '也可以在这里保存账密，方便下次自动登录。',
+      accountManage: '管理本地账密',
+      accountView: '查看本地账密',
+      accountChange: '更新账密',
+      accountSave: '保存并允许自动登录',
+      accountFill: '保存并填入右侧',
+      accountSaved: '已加密保存',
+      accountFilled: '已填入，请在右侧确认登录。',
+      accountManual: '未自动填入，请在右侧手动填写。',
+      accountRemove: '删除账密',
+      accountConfirm: '确认删除本地账密？这不会退出已有的论坛会话。',
+      accountError: '无法读写本地账密。可手动登录，或在原 DSH 桌面配置中查看文件。',
+      accountHide: '隐藏',
+      accountClose: '收起',
+      accountName: '论坛用户名',
+      accountPassword: '论坛密码',
       nav: '资源搜索',
       brandSubtitle: '资源站连接与登录状态',
       probeStatusPill: '实时探测 · 本机直连',
@@ -85,6 +115,36 @@ window.__ModuleLoader__.load({
     const en = {
       forumLogin: 'Sign in to CS.RIN.RU',
       forumVerified: 'CS.RIN.RU sign-in verified. You can retry your search.',
+      forumPaused: 'Search paused. Sign in to CS.RIN.RU on the right to resume automatically.',
+      forumManual: 'Sign in to CS.RIN.RU on the right.',
+      loginCheck: 'Check session',
+      loginLocal: 'Check local login',
+      loginAuto: 'Signing in with saved login',
+      loginManual: 'Waiting for sign-in',
+      loginSearch: 'Search resources',
+      loginNeeded: 'Signed out',
+      loginApproved: 'Signed in',
+      loginTryManual: 'Automatic sign-in failed. Complete verification on the right or update your login.',
+      cancelLogin: 'Cancel wait',
+      accountFile: 'Local encrypted file',
+      accountEnv: 'Encrypted login from environment · Read-only',
+      accountMissing: 'Created when saved',
+      accountHint: 'Saving allows one automatic sign-in next time. You can also sign in on the right without saving.',
+      accountManage: 'Manage local login',
+      accountView: 'View local login',
+      accountChange: 'Update login',
+      accountSave: 'Save and allow automatic sign-in',
+      accountFill: 'Save and fill on the right',
+      accountSaved: 'Saved locally with encryption',
+      accountFilled: 'Filled. Confirm sign-in on the right.',
+      accountManual: 'Could not fill. Enter your login on the right.',
+      accountRemove: 'Delete login',
+      accountConfirm: 'Delete your saved login? This keeps your active forum session.',
+      accountError: 'Cannot access the account file. Sign in manually or use the original DSH Desktop profile.',
+      accountHide: 'Hide',
+      accountClose: 'Close',
+      accountName: 'Forum username',
+      accountPassword: 'Forum password',
       nav: 'Resource hub',
       brandSubtitle: 'Source connectivity and login status',
       probeStatusPill: 'Live probes · local direct',
@@ -466,7 +526,7 @@ window.__ModuleLoader__.load({
     // ---------------------------------------------------------------------
     // Host-backed source store. The client never probes third-party sites
     // directly: it reads statuses from the Host API and posts switch actions.
-    const CLIENT_TAG = 'dsh-ui/0.5.0';
+    const CLIENT_TAG = 'dsh-ui/0.6.0';
     const SOURCE_API = '/resource-hub/api/sources';
     const STATUS_TTL_MS = 10 * 60 * 1000;
     const PRESENTATION = {
@@ -629,6 +689,7 @@ window.__ModuleLoader__.load({
       const item = sourceSnapshot.items.find((entry) => entry.id === id)
         || sourceSnapshot.tailPages[sourceSnapshot.tailPage]?.find((entry) => entry.id === id);
       if (!item || !sourceSnapshot.masterEnabled || sourceSnapshot.busy) return undefined;
+      if (item.enabled && sourceSnapshot.logins[id]) sessions.get(id)?.controller.abort();
       return postSourceAction({ action: 'toggle-source', id, enabled: !item.enabled });
     }
     async function refreshAllSources() {
@@ -702,6 +763,113 @@ window.__ModuleLoader__.load({
       emitSourceState({ ...sourceSnapshot, logins: { ...sourceSnapshot.logins, [id]: value } });
     }
 
+    // Only the trusted DSH renderer has the key. HTTP, tool results and
+    // snapshots never carry usernames, passwords or key material.
+    async function accountKey(create) {
+      const candidate = create && await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      return new Promise((resolve, reject) => {
+        const open = indexedDB.open('resourcehub-local', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('keys');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction('keys', create ? 'readwrite' : 'readonly');
+          const store = tx.objectStore('keys');
+          const read = store.get('csrin');
+          read.onsuccess = () => {
+            if (!read.result && candidate) store.add(candidate, 'csrin');
+          };
+          tx.onabort = () => reject(tx.error);
+          tx.oncomplete = () => {
+            const key = read.result || candidate;
+            if (key) resolve(key);
+            else reject(new Error('account key unavailable'));
+          };
+          db.close();
+        };
+      });
+    }
+
+    const toBase64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+    const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+    const accountCipher = (iv) => ({
+      name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('resourcehub:csrin:v1'),
+    });
+    function accountStatus({ file, saved, environment }, notice) {
+      emitSourceState({ ...sourceSnapshot, account: { file, saved, environment, notice } });
+    }
+    async function loadAccountInfo() {
+      try {
+        const info = await postJson({ action: 'sidebar-account-info' });
+        if (!disposed) accountStatus(info);
+        return info;
+      } catch { accountStatus({}, 'accountError'); }
+    }
+    async function saveAccount(username, password) {
+      const key = await accountKey(true);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const bytes = new TextEncoder().encode(JSON.stringify({ username, password }));
+      const data = await crypto.subtle.encrypt(accountCipher(iv), key, bytes);
+      const record = { version: 1, iv: toBase64(iv), data: toBase64(data) };
+      const info = await postJson({ action: 'sidebar-account-save', record });
+      accountStatus(info, 'accountSaved');
+    }
+    async function readAccount(signal) {
+      const { record } = await postJson({ action: 'sidebar-account-read' }, signal);
+      if (!record) return null;
+      const key = await accountKey(false);
+      const bytes = await crypto.subtle.decrypt(accountCipher(fromBase64(record.iv)), key, fromBase64(record.data));
+      const account = JSON.parse(new TextDecoder().decode(bytes));
+      if (typeof account.username !== 'string' || typeof account.password !== 'string') throw new Error('invalid account');
+      return account;
+    }
+
+    // Recheck the live document AND form target in the browser itself.
+    // Automatic submission is reserved for an explicitly saved account.
+    function forumForm(account, replace, submit) {
+      const valid = (url) => url.origin === 'https://cs.rin.ru' && url.pathname === '/forum/ucp.php'
+        && url.searchParams.get('mode') === 'login';
+      if (!valid(new URL(location.href))) return false;
+      const form = document.querySelector('form#login, form[action*="mode=login"]');
+      if (!form || form.method.toLowerCase() !== 'post' || !valid(new URL(form.action, location.href))) return false;
+      const user = form.querySelector('input[name="username"]');
+      const pass = form.querySelector('input[name="password"][type="password"]');
+      if (!user || !pass || user.form !== form || pass.form !== form) return false;
+      const button = form.querySelector('input[type="submit"][name="login"],button[name="login"]');
+      if (submit && (!button || button.disabled || button.form !== form || button.hasAttribute('formaction')
+        || button.hasAttribute('formmethod') || button.hasAttribute('formtarget')
+        || document.querySelector('.error, #captcha, [name="confirm_code"], input[autocomplete="one-time-code"], iframe[src*="captcha"], [class*="captcha" i]'))) return false;
+      if (!account) return true;
+      if (!replace && (user.value || pass.value)) return false;
+      user.value = account.username;
+      pass.value = account.password;
+      if (submit) form.requestSubmit(button);
+      return true;
+    }
+
+    function useForumForm(view, account, { replace = false, submit = false } = {}) {
+      const url = new URL(view.getURL());
+      if (url.origin !== 'https://cs.rin.ru' || url.pathname !== '/forum/ucp.php' || url.searchParams.get('mode') !== 'login') return false;
+      return view.executeJavaScript('(' + forumForm.toString() + ')(' + JSON.stringify(account) + ',' + replace + ',' + submit + ')');
+    }
+    async function fillAccount(session, replace = false) {
+      const { signal, view } = session;
+      const active = () => !signal.aborted && view?.isConnected && sessions.get('csrin') === session
+        && session.sidebar.mounted.getSnapshot() === session.sessionId && session.sidebar.active()?.id === session.tabId
+        && new URL(view.getURL()).origin === 'https://cs.rin.ru' && !session.connected;
+      try {
+        if (!active()) return;
+        if (!await useForumForm(view, null) || !active()) return;
+        session.fillAttempted = true;
+        const account = await readAccount(signal);
+        if (!account || !active()) return;
+        const filled = await useForumForm(view, account, { replace });
+        accountStatus(sourceSnapshot.account || {}, filled ? 'accountFilled' : 'accountManual');
+      } catch {
+        if (!signal.aborted && session.fillAttempted) accountStatus(sourceSnapshot.account || {}, 'accountError');
+      }
+    }
+
     // Runs only in the site the user opened. The browser supplies its own
     // cookies, including HttpOnly. Never pass form values, cookies or HTML to DSH.
     async function siteRequest({ origin, home, kind, term }) {
@@ -717,6 +885,7 @@ window.__ModuleLoader__.load({
       const searching = kind === 'search' || kind === 'forum';
       if (searching) {
         if (!csrin) return { status: 'unavailable' };
+        if (document.querySelector('form[action*="login" i] input[type="password"]')) return { status: 'guest' };
         url.pathname = '/forum/search.php';
         url.searchParams.set('keywords', term);
         if (kind === 'forum') {
@@ -729,7 +898,7 @@ window.__ModuleLoader__.load({
         const response = await fetch(target.href, {
           credentials: 'same-origin', mode: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(8000),
         });
-        if (!response.ok) return { status: response.status === 401 ? 'guest' : 'unavailable' };
+        if (!response.ok) return { status: [401, 403, 407].includes(response.status) ? 'guest' : 'unavailable' };
         const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
         if (!signedIn(doc)) return { status: 'guest' };
         return { status: 'ready', doc };
@@ -755,9 +924,10 @@ window.__ModuleLoader__.load({
         const matches = (row) => Number(row.title.toLowerCase().includes(phrase));
         topics.sort((a, b) => matches(b) - matches(a));
         // Only follow canonical topic IDs. Never submit arbitrary links from forum HTML.
-        const results = await Promise.all(topics.slice(0, 2).map(async (topic) => {
+        for (const topic of topics.slice(0, 2)) {
           const page = await read(new URL('/forum/viewtopic.php?t=' + topic.id, origin)).catch(() => null);
-          if (!page?.doc) return page?.status;
+          if (page?.status === 'guest') return { status: 'guest' };
+          if (!page?.doc) continue;
           const posts = [];
           for (const post of page.doc.querySelectorAll('.postbody')) {
             const body = post.querySelector('.content') || post;
@@ -767,9 +937,7 @@ window.__ModuleLoader__.load({
             if (posts.length >= 3) break;
           }
           topic.excerpt = posts.join(' … ');
-          return 'ready';
-        }));
-        if (results.includes('guest')) return { status: 'guest' };
+        }
       }
       return { status: 'ready', topics };
     }
@@ -783,18 +951,26 @@ window.__ModuleLoader__.load({
       return result;
     }
 
+    function workspaceFor(sessionId) {
+      const list = clientContext.get('workspaces')?.list?.getSnapshot();
+      if (list?.phase !== 'ready') return null;
+      const workspace = list.items.find((entry) => entry.sessionIds.includes(sessionId));
+      return workspace ? 'cwd:' + workspace.path : 'session:' + sessionId;
+    }
+
     async function openLoginTab(session) {
       const { item, sidebar, layout, signal } = session;
       if (!window.dshDesktop?.browser || !sidebar?.openTab || !layout || new URL(item.loginUrl).origin !== new URL(item.url).origin) {
         throw new Error('loginUnavailable');
       }
+      if (item.id === 'csrin' && item.loginUrl !== 'https://cs.rin.ru/forum/ucp.php?mode=login') throw new Error('loginUnavailable');
       // An active main panel suppresses the session's right sidebar.
       layout.selectPanel(null);
       // The shell commits the session layout before the next paint.
       await new Promise((resolve) => window.requestAnimationFrame(resolve));
       if (signal.aborted) return;
       const sessionId = sidebar.mounted.getSnapshot();
-      if (!sessionId) throw new Error('loginUnavailable');
+      if (!sessionId || (session.sessionId && sessionId !== session.sessionId)) throw new Error('loginUnavailable');
       const previous = sidebar.active()?.id;
       sidebar.openTab('browser', { params: { url: item.loginUrl } });
       const tab = sidebar.active();
@@ -808,11 +984,7 @@ window.__ModuleLoader__.load({
         if (view) {
           session.view = view;
           session.partition = view.getAttribute('partition');
-          const list = clientContext.get('workspaces')?.list?.getSnapshot();
-          if (list?.phase === 'ready') {
-            const workspace = list.items.find((entry) => entry.sessionIds.includes(sessionId));
-            session.workspace = workspace ? 'cwd:' + workspace.path : 'session:' + sessionId;
-          }
+          session.workspace = workspaceFor(sessionId);
           return;
         }
         await delay(100);
@@ -825,36 +997,75 @@ window.__ModuleLoader__.load({
     async function runSessionRequest(session, { kind, term }) {
       const { item, view, signal, workspace, partition } = session;
       if (!['probe', 'search', 'forum'].includes(kind) || signal.aborted) return { status: 'unavailable' };
-      if (view.isConnected && new URL(view.getURL()).origin === new URL(item.url).origin) {
+      if (view?.isConnected && new URL(view.getURL()).origin === new URL(item.url).origin) {
         return inBrowser(view, item, kind, term);
       }
       if (!workspace || !partition) return { status: 'guest' };
+      return withGuest(session, item.url, (guest) => inBrowser(guest, item, kind, term));
+    }
+
+    async function withGuest(session, url, task) {
+      const { workspace, signal } = session;
       const bridge = window.dshDesktop.browser;
       const reservation = await bridge.acquire(workspace);
       const guest = document.createElement('webview');
       let timer;
       try {
-        if (reservation.partition !== partition || signal.aborted) return { status: 'guest' };
-        guest.setAttribute('partition', partition);
+        if (signal.aborted || (session.partition && reservation.partition !== session.partition)) return { status: 'guest' };
+        session.partition = reservation.partition;
+        guest.setAttribute('partition', reservation.partition);
         guest.setAttribute('name', reservation.lease);
         guest.setAttribute('src', 'about:blank#' + reservation.lease);
         guest.hidden = true;
         await Promise.race([
           new Promise((resolve, reject) => {
             guest.addEventListener('dom-ready', () => {
-              guest.loadURL(item.url).then(resolve, reject);
+              guest.loadURL(url).then(resolve, reject);
             }, { once: true });
             document.body.append(guest);
           }),
           new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), 5500); }),
         ]);
         if (signal.aborted) return { status: 'unavailable' };
-        return await inBrowser(guest, item, kind, term);
+        return await task(guest);
       } finally {
         clearTimeout(timer);
         guest.remove();
         await bridge.release(reservation.lease);
       }
+    }
+
+    // One normal forum form submission per user request, in the same DSH
+    // workspace as the visible sidebar. Never retry a rejected password.
+    async function trySavedLogin(session) {
+      const { item, signal, sessionId, sidebar } = session;
+      session.workspace = workspaceFor(sessionId);
+      if (!session.workspace || !window.dshDesktop?.browser?.acquire ||
+        item.loginUrl !== 'https://cs.rin.ru/forum/ucp.php?mode=login') return false;
+      const active = () => !signal.aborted && sidebar.mounted.getSnapshot() === sessionId &&
+        sessions.get('csrin') === session && sourceSnapshot.masterEnabled && sourceSnapshot.items.find((row) => row.id === 'csrin')?.enabled;
+      if (!active()) return false;
+      session.stage = 'loginAuto';
+      showLoginState('csrin', 'opening');
+      const result = await withGuest(session, item.loginUrl, async (view) => {
+        const check = () => inBrowser(view, item, 'watch').catch(() => null);
+        const initial = await check();
+        if (initial?.status === 'ready') return initial;
+        if (!active() || !await useForumForm(view, null, { submit: true })) return null;
+        const account = await readAccount(signal);
+        if (!account || !active()) return null;
+        if (!await useForumForm(view, account, { submit: true })) return null;
+        const deadline = Date.now() + 8000;
+        while (active() && Date.now() < deadline) {
+          await delay(400);
+          if (!active()) break;
+          const reply = await check();
+          if (reply?.status === 'ready') return reply;
+          if (reply?.status === 'guest') break;
+        }
+        return null;
+      });
+      return active() && result?.status === 'ready';
     }
 
     function sidebarMessage(session, action, fields = {}) {
@@ -882,29 +1093,55 @@ window.__ModuleLoader__.load({
       }
     }
 
-    async function startLogin(item, fromChat = false) {
+    async function startLogin(item, fromChat = false, sessionId, requestId) {
       const id = item.id;
-      if (sessions.has(id) || !sourceSnapshot.masterEnabled) return;
+      if (!sourceSnapshot.masterEnabled || (id === 'csrin' && !item.enabled)) return;
+      const previous = sessions.get(id);
+      if (previous) {
+        if (!requestId) return;
+        if (!previous.connected && !previous.signal.aborted && previous.sessionId === sessionId) {
+          previous.requestId = requestId;
+          showLoginState(id, sourceSnapshot.logins[id]);
+          return;
+        }
+        previous.controller.abort();
+      }
       const controller = new AbortController();
-      const session = { item, fromChat, controller, signal: controller.signal, connection: crypto.randomUUID(),
+      const session = { item, fromChat, sessionId, requestId, controller, signal: controller.signal, connection: crypto.randomUUID(),
         sidebar: clientContext.get('sidebarRight'), layout: clientContext.get('layout') };
       sessions.set(id, session);
+      session.stage = 'loginLocal';
       showLoginState(id, 'opening');
       const timeout = setTimeout(() => controller.abort('timeout'), 15 * 60 * 1000);
-      let connected = false;
       let message = null;
       try {
-        await openLoginTab(session);
-        while (!session.signal.aborted && session.view?.isConnected) {
+        const info = id === 'csrin' && await loadAccountInfo();
+        const automatic = info?.saved && requestId && !session.signal.aborted;
+        const restored = automatic && await trySavedLogin(session).catch(() => false);
+        if (session.signal.aborted) return;
+        if (!restored) {
+          session.autoFailed = Boolean(automatic);
+          session.stage = 'loginManual';
+          showLoginState(id, 'opening');
+          await openLoginTab(session);
+          if (session.view) showLoginState(id, 'waiting');
+        }
+        while (!session.signal.aborted && (restored || session.view?.isConnected)) {
           const start = Date.now();
           // Navigation can replace the document while the check is in flight.
-          const check = await inBrowser(session.view, item, 'watch').catch(() => null);
+          const check = restored ? { status: 'ready' } : await inBrowser(session.view, item, 'watch').catch(() => null);
           if (session.signal.aborted) break;
-          if (check && sourceSnapshot.logins[id] === 'opening') showLoginState(id, 'waiting');
+          if (id === 'csrin' && check?.status === 'waiting' && !session.fillAttempted && sourceSnapshot.account?.saved) {
+            await fillAccount(session);
+          }
           if (check?.status === 'ready') {
-            const payload = await sidebarMessage(session, 'sidebar-connect', { status: 'ready', latencyMs: Date.now() - start });
+            session.verifying = true;
+            const payload = await sidebarMessage(session, 'sidebar-connect', {
+              status: 'ready', latencyMs: Date.now() - start, requestId: session.requestId,
+            });
             clearTimeout(timeout);
-            connected = true;
+            if (session.signal.aborted) break;
+            session.connected = true;
             snapshotRevision++;
             applyHostSnapshot(payload);
             showLoginState(id, null);
@@ -915,21 +1152,51 @@ window.__ModuleLoader__.load({
           await delay(check && check.status !== 'waiting' ? 5000 : 950);
         }
       } catch (error) {
-        if (!connected && !session.signal.aborted) {
+        if (!session.connected && !session.signal.aborted) {
           message = error?.message === 'loginUnavailable' ? 'loginUnavailable' : 'loginFailed';
           returnToPanel(session);
         }
       } finally {
         clearTimeout(timeout);
+        if (!session.connected && session.requestId) {
+          void postJson({ action: 'sidebar-login-cancel', requestId: session.requestId }).catch(() => {});
+        }
         if (sessions.get(id) === session) {
           sessions.delete(id);
           showLoginState(id, session.signal.reason === 'timeout' ? 'loginTimeout' : message);
-          if (connected && !session.signal.aborted) {
+          if (session.connected && !session.signal.aborted) {
             const payload = await sidebarMessage(session, 'sidebar-close').catch(() => null);
             if (payload?.items) applyHostSnapshot(payload);
             else if (item.roleKey) void loadSources();
             else if (sourceSnapshot.tailExpanded) void reloadTailPage();
           }
+        }
+      }
+    }
+
+    async function watchForumRequests(sessionId, signal, setPhase) {
+      let seen = null;
+      let phase = null;
+      while (!signal.aborted && !disposed) {
+        try {
+          const next = await postJson({ action: 'sidebar-login-watch', sessionId, seen, phase }, signal);
+          if (signal.aborted || disposed) return;
+          const { requestId } = next;
+          phase = next.phase;
+          setPhase(phase);
+          if (requestId === seen) continue;
+          const session = sessions.get('csrin');
+          if (!requestId && seen && session?.requestId === seen && !session.verifying) session.controller.abort();
+          seen = requestId;
+          if (!requestId) continue;
+          const item = sourceSnapshot.items.find((row) => row.id === 'csrin');
+          if (!sourceSnapshot.masterEnabled || !item?.enabled || clientContext.get('sidebarRight')?.mounted.getSnapshot() !== sessionId) {
+            await postJson({ action: 'sidebar-login-cancel', requestId });
+            continue;
+          }
+          void startLogin(item, true, sessionId, requestId);
+        } catch {
+          if (!signal.aborted) await delay(2500);
         }
       }
     }
@@ -1095,6 +1362,151 @@ window.__ModuleLoader__.load({
     // ---------------------------------------------------------------------
     // Components
     // ---------------------------------------------------------------------
+    const accent = 'var(--dsw-alias-brand-primary, #3467D5)';
+    const accountRow = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, fontSize: 13, minWidth: 0 };
+    const accountButton = { font: 'inherit', color: 'inherit', background: 'transparent', cursor: 'pointer',
+      border: '1px solid color-mix(in srgb,currentColor 18%,transparent)', borderRadius: 8, padding: '5px 10px' };
+    const accountInput = { ...accountButton, cursor: 'text', flex: '1 1 120px', minWidth: 0, userSelect: 'text' };
+    function localButton(label, onClick, disabled = false) {
+      return h('button', { type: 'button', onClick, disabled, style: accountButton }, label);
+    }
+
+    function AccountManager({ t }) {
+      const [open, setOpen] = useState(false);
+      return h('details', { style: { margin: '0 16px 10px', fontSize: 13 },
+        onToggle: (event) => setOpen(event.currentTarget.open) },
+        h('summary', { style: { cursor: 'pointer', marginBottom: 6 } }, t('accountManage')),
+        open ? h(AccountControls, { t }) : null,
+      );
+    }
+
+    function FileLocation({ t, account }) {
+      if (account?.environment) return h('div', null, t('accountEnv'), ' · ', h('code', null, 'RESOURCEHUB_CSRIN_CREDENTIALS'));
+      if (!account?.file) return null;
+      return h('div', { style: { display: 'grid', gap: 3, minWidth: 0, fontSize: 12,
+        padding: '7px 10px', background: 'color-mix(in srgb,currentColor 4%,transparent)', borderRadius: 8 } },
+        h('span', { style: { opacity: 0.7 } }, t(account.saved ? 'accountFile' : 'accountMissing')),
+        h('code', { style: { userSelect: 'all', overflowWrap: 'anywhere', whiteSpace: 'normal', lineHeight: 1.45 } }, account.file),
+      );
+    }
+
+    function AccountControls({ t, session }) {
+      const { account = {} } = useSourceState();
+      const [mode, setMode] = useState('');
+      const [busy, setBusy] = useState(false);
+      const reveal = React.useRef(null);
+      useEffect(() => { if (!session) void loadAccountInfo(); }, []);
+      useEffect(() => {
+        if (mode !== 'view') return;
+        const hide = () => setMode('');
+        const timer = setTimeout(hide, 20000);
+        window.addEventListener('blur', hide);
+        return () => { clearTimeout(timer); window.removeEventListener('blur', hide); };
+      }, [mode]);
+      async function perform(task) {
+        if (busy) return;
+        setBusy(true);
+        try { await task(); }
+        catch { accountStatus(account, 'accountError'); setMode(''); }
+        finally { setBusy(false); }
+      }
+      function viewLocal() {
+        setMode('view');
+        void perform(async () => {
+          const data = await readAccount();
+          // Uncontrolled, transient values stay out of shared state and the chat.
+          if (data && reveal.current) {
+            reveal.current.elements.username.value = data.username;
+            reveal.current.elements.password.value = data.password;
+          }
+        });
+      }
+      function save(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        const fields = event.currentTarget.elements;
+        const username = fields.username.value.trim();
+        const password = fields.password.value;
+        if (!username || !password) return;
+        void perform(async () => {
+          await saveAccount(username, password);
+          fields.password.value = '';
+          setMode('');
+          if (session) await fillAccount(session, true);
+        });
+      }
+      function remove() {
+        void perform(async () => {
+          accountStatus(await postJson({ action: 'sidebar-account-remove' }));
+          setMode('');
+        });
+      }
+      const viewing = mode === 'view';
+      const editing = mode === 'edit' || (!mode && session && account.saved === false);
+      return h('div', { style: { display: 'grid', gap: 9, minWidth: 0, fontSize: 13, lineHeight: 1.5 } },
+        editing && session ? h('div', { style: { opacity: 0.8 } }, t('accountHint')) : null,
+        viewing || editing ? h('form', {
+          key: viewing ? 'view' : 'edit', ref: viewing ? reveal : null, style: accountRow,
+          onSubmit: viewing ? (event) => event.preventDefault() : save, autoComplete: 'off',
+          onKeyDown: (event) => event.stopPropagation(),
+        },
+          h('input', { name: 'username', required: true, readOnly: viewing, maxLength: 254, style: accountInput,
+            spellCheck: false, autoComplete: 'off', placeholder: t('accountName'), 'aria-label': t('accountName') }),
+          h('input', { name: 'password', type: viewing ? 'text' : 'password', required: true, readOnly: viewing,
+            maxLength: 1024, style: accountInput, spellCheck: false, autoComplete: 'off',
+            placeholder: t('accountPassword'), 'aria-label': t('accountPassword') }),
+          !viewing ? h('button', { type: 'submit', style: { ...accountButton, color: '#fff', background: accent }, disabled: busy },
+            t(session ? 'accountFill' : 'accountSave')) : null,
+          mode ? localButton(t(viewing ? 'accountHide' : 'accountClose'), () => setMode('')) : null,
+        ) : mode === 'remove' ? h('div', { style: accountRow },
+          t('accountConfirm'), localButton(t('accountRemove'), remove, busy),
+          localButton(t('accountClose'), () => setMode('')),
+        ) : h('div', { style: accountRow },
+          account.saved && !session ? localButton(t('accountView'), viewLocal, busy) : null,
+          !account.environment && account.file ? localButton(t(account.saved ? 'accountChange' : 'accountSave'), () => setMode('edit'), busy) : null,
+          account.saved && !account.environment ? localButton(t('accountRemove'), () => setMode('remove'), busy) : null,
+        ),
+        account.notice ? h('div', { role: 'status' }, t(account.notice)) : null,
+        h(FileLocation, { t, account }),
+      );
+    }
+
+    // The turn tail appears only after a tool finishes. The input dock is
+    // mounted during execution, so it can request sign-in without a model turn.
+    function LoginDock({ t, sessionId }) {
+      const snapshot = useSourceState();
+      const [phase, setPhase] = useState(null);
+      const enabled = snapshot.masterEnabled && snapshot.items.some((item) => item.id === 'csrin' && item.enabled);
+      useEffect(() => {
+        setPhase(null);
+        if (!enabled || !window.dshDesktop?.browser || !sessionId) return;
+        const controller = new AbortController();
+        void watchForumRequests(sessionId, controller.signal, setPhase);
+        return () => controller.abort();
+      }, [sessionId, enabled]);
+      const session = sessions.get('csrin');
+      const signingIn = session && session.sessionId === sessionId && !session.connected && !session.signal.aborted;
+      if (!enabled || (!signingIn && !phase)) return null;
+      const manual = signingIn && session.stage === 'loginManual';
+      const verified = phase === 'searching';
+      const steps = signingIn ? [t('loginNeeded'), t(session.stage), t('loginSearch')]
+        : verified ? [t('loginApproved'), t('loginSearch')] : [t('loginCheck')];
+      return h('section', { style: { padding: '12px 14px', display: 'grid', gap: 9, minWidth: 0, lineHeight: 1.5,
+        border: '1px solid color-mix(in srgb,currentColor 14%,transparent)', borderRadius: 14 } },
+        h('div', { style: { ...accountRow, justifyContent: 'space-between' } },
+          h('div', { role: 'status', style: accountRow },
+            h(BrandMark, { size: 22 }), h('strong', null, 'CS.RIN.RU'),
+            steps.map((label, i) => h('span', { key: i, style: {
+              color: i === (steps.length === 1 ? 0 : 1) ? accent : 'inherit', opacity: i === 2 ? 0.55 : 1,
+            } }, (i ? '→  ' : verified ? '✓ ' : '') + label))),
+          signingIn ? localButton(t('cancelLogin'), () => session.controller.abort()) : null),
+        manual ? h('div', { style: { fontSize: 13 } },
+          t(session.autoFailed ? 'loginTryManual' : session.requestId ? 'forumPaused' : 'forumManual')) : null,
+        manual ? h(AccountControls, { key: session.connection, t, session }) : null,
+        signingIn && session.stage === 'loginAuto' ? h(FileLocation, { t, account: snapshot.account }) : null,
+      );
+    }
+
     function SwitchControl({ checked, onChange, label, disabled }) {
       return h('button', {
         type: 'button', role: 'switch', 'aria-checked': checked, 'aria-label': label,
@@ -1229,6 +1641,7 @@ window.__ModuleLoader__.load({
             }),
           ),
         ),
+        item.id === 'csrin' && window.dshDesktop?.browser ? h(AccountManager, { t }) : null,
       );
     }
 
@@ -1373,6 +1786,11 @@ window.__ModuleLoader__.load({
         ctx.effect(() => () => disposeSourceClient(), 'resourcehub: clear source status poll timer');
         void loadSources();
         const t = ctx.locale.bind(NS);
+
+        ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
+          name: 'conversation.input.dock', id: 'dsh-resource-hub/sign-in', locale: NS, order: 10,
+          inject: (sessionId) => ({ sessionId }),
+        }, ({ sessionId }) => h(LoginDock, { t, sessionId })));
 
         ctx.slots.inject('conversation.chat.turnTail', () => ctx.slots.register({
           name: 'conversation.chat.turnTail', id: 'dsh-resource-hub/login', locale: NS,

@@ -68,6 +68,7 @@ const csSearchHtml = `<!doctype html><html><body>
 const validCsCookie = 'csrinru_phpbb3_u=42; csrinru_phpbb3_k=synthetic-test-value; csrinru_phpbb3_sid=example-session';
 let csSessionValid = true;
 let csSecurityFails = false;
+let expireOn = '';
 let blockTail = false;
 const csrinCookiesSeen = [];
 
@@ -82,18 +83,7 @@ globalThis.fetch = async (input, options = {}) => {
   if (host === 'cs.rin.ru') {
     const cookie = String(options.headers?.cookie || '');
     csrinCookiesSeen.push(cookie);
-    if (url.includes('/securitycheck/')) {
-      const original = new URL(url);
-      original.pathname = original.pathname.replace(/^\/securitycheck/, '');
-      return new Response(null, { status: 302, headers: { location: original.href } });
-    }
-    if (!cookie.includes('securitytoken=')) {
-      return new Response(`<title>CS RIN - Security check</title><script>
-        // /securitycheck/forum/
-        document.cookie = "securitytoken=testtoken12345; path=/; secure";
-        document.cookie = "securitytoken_expiration=1798613776; path=/; secure";
-      </script>`, { status: 401 });
-    }
+    if (expireOn && url.includes(expireOn)) return new Response(csGuestHtml, { status: 401 });
     if (csSecurityFails) {
       return new Response(`<title>CS RIN - Security check</title><script>
         // /securitycheck/forum/
@@ -140,14 +130,32 @@ const webSearch = async (query, signal) => {
   };
 };
 
+const guestCalls = calls.length;
+let guestWeb = 0;
+for (const source of [undefined, 'auto', 'csrin']) {
+  const guest = await searchResources({ query: 'Adobe Creative Cloud', source }, {
+    webSearch: () => { guestWeb++; },
+  });
+  assert.equal(guest.ok, false);
+  assert.equal(guest.error, 'login_required');
+  assert.deepEqual(guest.action, { type: 'login', id: 'csrin' });
+  assert.deepEqual(guest.items, []);
+  assert(!guest.fallback_reason && !guest.sites_context && !guest.top_search_links && !guest.keywords);
+}
+assert.equal(calls.length, guestCalls, 'no network or alternate sources without a session');
+assert.equal(guestWeb, 0);
+assert.equal(csrinCookiesSeen.length, 0, 'no anonymous forum probes');
+
+// Fallback is still useful when the user has switched the forum off.
+handleSourceAction({ action: 'toggle-source', id: 'csrin', enabled: false });
 const result = await searchResources({
   query: '帮我搜一下 Adobe 全家桶破解版',
   keywords: ['Adobe Creative Cloud', 'Adobe Creative Cloud 2025'],
   limit: 10,
 }, { webSearch });
 assert.equal(result.ok, true);
-assert.equal(result.fallback_reason, 'login_required');
-assert.deepEqual(result.action, { type: 'login', id: 'csrin' });
+assert.equal(result.fallback_reason, 'source_disabled');
+assert(!result.action);
 assert.equal(result.keywords[0], 'Adobe Creative Cloud');
 assert(result.items.length >= 4, 'direct adapters and filtered web results contributed');
 assert.equal(result.items[0].source_id, 'worldofpcgames', 'the exact suite page outranks looser brand matches');
@@ -179,12 +187,10 @@ const reload = await import('../core.js?reload');
 const persistedPage = reload.handleSourceAction({ action: 'tail-status', page: 1 });
 assert(persistedPage.tailPage.items[0].enabled && !persistedPage.tailPage.items[1].enabled);
 handleSourceAction({ action: 'toggle-source', id: tailId, enabled: false });
-assert(result.sources.login_required.includes('CS.RIN.RU'));
-assert.deepEqual(result.sources.counts, { ready: 6, login_required: 1, offline: 0, blocked: 0, checking: 0, pending: 0, disabled: 0 });
+assert.deepEqual(result.sources.counts, { ready: 6, login_required: 0, offline: 0, blocked: 0, checking: 0, pending: 0, disabled: 1 });
 assert(!JSON.stringify(result).match(/dodi|rutracker|fitgirl|steamrip|1337x|cracksurl/i), 'runtime search result never mentions removed sites');
 const csrinLink = result.top_search_links.find((entry) => entry.domain === 'cs.rin.ru');
-assert.equal(csrinLink.status, 'login_required');
-assert.match(csrinLink.search_url, /cs\.rin\.ru\/forum\/search\.php\?keywords=Adobe%20Creative%20Cloud/);
+assert.equal(csrinLink, undefined);
 
 // Turning one source off removes its direct adapter and web-search domain.
 const off = handleSourceAction({ action: 'toggle-source', id: 'repacklab', enabled: false });
@@ -197,6 +203,7 @@ const callsAfter = calls.filter((url) => url.includes('repacklab.com')).length;
 assert.equal(callsAfter, callsBefore, 'disabled source is not fetched');
 assert(!second.items.some((item) => item.source_id === 'repacklab'), 'disabled source contributes no results, even via web search');
 assert(!second.sites_context.find((site) => site.id === 'repacklab').enabled);
+handleSourceAction({ action: 'toggle-source', id: 'csrin', enabled: true });
 
 // Toggle off persists and search refuses to run.
 const paused = handleSourceAction({ action: 'toggle-master', enabled: false });
@@ -228,8 +235,10 @@ assert.equal(normalizeCookieInput(`Cookie: ${validCsCookie}`), validCsCookie, 'a
 const malformedLogin = await submitSourceLogin('csrin', 'not-a-cookie', { credentials });
 assert.equal(malformedLogin.error.code, 'invalid_cookie_input');
 csSecurityFails = true;
+const beforeChallenge = calls.length;
 const challengeFailed = await submitSourceLogin('csrin', validCsCookie, { credentials });
 assert.equal(challengeFailed.error.code, 'login_challenge_failed', 'a failed security check is not misreported as an expired cookie');
+assert.equal(calls.length, beforeChallenge + 1, 'a challenge is left to the user');
 csSecurityFails = false;
 const badLogin = await submitSourceLogin('csrin', 'csrinru_phpbb3_u=1; csrinru_phpbb3_k=expired', { credentials });
 assert.equal(badLogin.ok, false);
@@ -301,11 +310,33 @@ assert.equal(onlyForum.found_count, 0);
 assert.equal(fallbackCalls, 1, 'forum-only queries stay in the forum');
 
 // A session that later expires is no longer silently treated as usable.
+for (expireOn of ['search.php', 'viewtopic.php']) {
+  const start = calls.length;
+  const result = await searchResources({ query: 'Adobe', keywords: ['Adobe', 'Adobe Creative Cloud'] }, {
+    credentials, webSearch: () => { fallbackCalls++; },
+  });
+  assert.equal(result.error, 'login_required');
+  assert.equal(calls.slice(start).filter((url) => url.includes(expireOn)).length, 1, 'stop on first guest response');
+  assert.equal(fallbackCalls, 1);
+}
+expireOn = '';
+const normalFetch = globalThis.fetch;
+globalThis.fetch = async (input) => {
+  calls.push(String(input));
+  return new Response('unavailable', { status: 503 });
+};
+const beforeUnconfirmed = calls.length;
+const unconfirmed = await searchResources({ query: 'Adobe' }, { credentials, webSearch: () => { fallbackCalls++; } });
+assert.equal(unconfirmed.error, 'login_required');
+assert.deepEqual(calls.slice(beforeUnconfirmed), [TOP_SITES[0].url]);
+assert.equal(fallbackCalls, 1, 'inconclusive identity check never authorizes a wider search');
+globalThis.fetch = normalFetch;
 csSessionValid = false;
-const fallback = await searchResources({ query: '优先查 CS.RIN.RU，其他源也可以', keywords: ['Adobe Creative Cloud'] }, { credentials, webSearch });
-assert.equal(fallback.fallback_reason, 'login_required');
-assert(fallback.items.some((item) => item.source_id === 'worldofpcgames'));
-assert(!fallback.items.some((item) => item.source_id === 'csrin'));
+const beforeExpiry = calls.length;
+const gated = await searchResources({ query: '优先查 CS.RIN.RU，其他源也可以', keywords: ['Adobe Creative Cloud'] }, { credentials, webSearch });
+assert.equal(gated.error, 'login_required');
+assert.deepEqual(gated.items, []);
+assert.deepEqual(calls.slice(beforeExpiry), [TOP_SITES[0].url], 'stale credentials checked before submitting any query');
 const expired = await refreshSources(['csrin'], { credentials });
 const expiredCs = expired.items.find((item) => item.id === 'csrin');
 assert.equal(expiredCs.status, 'login_required');
@@ -346,6 +377,7 @@ assert.equal(tailPage1.tailPage.items[0].status, 'blocked');
 assert.equal(tailPage1.tailPage.items[1].status, 'offline');
 assert.equal(tailPage1.tailPage.items[2].status, 'ready');
 handleSourceAction({ action: 'toggle-source', id: tailId, enabled: true });
+handleSourceAction({ action: 'toggle-source', id: 'csrin', enabled: false });
 const blockedTail = await searchResources({ query: 'Adobe Creative Cloud' }, { webSearch });
 assert(!blockedTail.items.some((item) => item.source_id === tailId));
 assert(!blockedTail.more_search_links.some((item) => item.domain === TAIL_SITES[0].domain));

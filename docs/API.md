@@ -48,12 +48,15 @@
 - `logout` 删除凭据库中的该站点 record，并按环境变量兜底重新探测或回到 `login_required`，响应仍为状态快照。
 - `toggle-source` 支持全部目录 ID，操作目录站点时响应带有对应的 `tailPage`。常用站点默认开启，更多站点默认关闭，开关控制检索范围，页面仍然显示实时连通性。
 - DSH Desktop 通过 `sidebarRight.openTab('browser', { params: { url } })` 打开登录页。客户端仅在本次打开的标签内、同一 HTTPS 来源下识别登录标记，随后发起同源请求再次验证。Cookie 保留在该工作区的 DSH 浏览器分区中。
-- 内置浏览器会话使用同源 owner 接口。客户端完成站点复查后发 `sidebar-connect`，再用 `sidebar-poll` 等待复查或 CS.RIN.RU 搜索任务，通过 `sidebar-result` 回传状态和主题编号、标题。指定论坛时还可返回最多两个主题的正文摘录。请求按站点和随机连接 ID 匹配。浏览器只接受固定的站内路径，不转发原始页面、表单或 Cookie。`sidebar-close`、登录过期或心跳中断 45 秒后断开连接。该临时连接不写入凭据库，退出 DSH 后需重新验证。
+- 内置浏览器会话使用同源 owner 接口。客户端完成站点复查后发 `sidebar-connect`，再用 `sidebar-poll` 等待复查或论坛搜索，通过 `sidebar-result` 回传状态、主题编号、标题和最多两个正文摘录。浏览器只接受固定的站内路径，不转发原始页面、表单或 Cookie。`sidebar-close`、登录过期或心跳中断 45 秒后断开连接。
+- 桌面端 `conversation.input.dock` 使用 `sidebar-login-watch` 按会话 ID 等待本地状态变化。响应仅含 `ok`、`phase`（`checking`、`searching` 或 `null`）和随机 `requestId` 或 `null`。请求由下一次长轮询携带 `seen` 确认。验证完成用同一请求 ID 连接，或通过 `sidebar-login-cancel` 取消。没有客户端响应时约 3 秒后停止，确认后最多等待 15 分钟。
+- 仅 owner 客户端可用 `sidebar-account-info/read/save/remove` 管理账密。客户端通过 Web Crypto 使用 AES-256-GCM 加密，密钥以不可导出的 CryptoKey 存在该桌面配置的 IndexedDB 中。保存与读取使用 `record: {version: 1, iv, data}`，后两项为 Base64。普通快照和模型工具均不返回该文件的路径、密文或明文。
+- 桌面端按顺序读取 `RESOURCEHUB_CSRIN_CREDENTIALS`（加密 JSON）、`RESOURCEHUB_CSRIN_CREDENTIALS_FILE`（以 `.credentials.json` 结尾的绝对路径）、`$DSH_HOME/resource-hub/csrin.credentials.json`。环境变量提供密文时，`info` 返回 `environment: true`，没有文件路径。写入和删除返回 `credential_read_only`。配置无效时不回退到其他账号，不回显配置内容。密文仍需要原桌面配置的密钥。
 - 根动作 `refresh` 只重验常用站点；长尾区域展开时，前端会额外对当前页发送 `load-tail-page` 且 `force:true`，未加载页与非当前页不会刷新。
 - UI 每 650ms 轮询一次，直到常用站点及已展开的当前目录页均无 `checking`。
 - 关闭总开关会取消在途探测并把前端有效状态派生为 `paused`。
 - 开关状态原子写入 `~/.dsh/resource-hub/state.json`（或 `$DSH_HOME/resource-hub/state.json`）；状态探测结果只保存在 Host 内存中。
-- 客户端头：`Accept: application/json`、`Content-Type: application/json`、`X-ResourceHub-Client: dsh-ui/0.5.0`。
+- 客户端头：`Accept: application/json`、`Content-Type: application/json`、`X-ResourceHub-Client: dsh-ui/0.6.0`。
 
 状态枚举：`pending`、`checking`、`ready`、`login_required`、`blocked`（403/429 人机校验或访问限制）、`offline`（超时、网络错误、5xx 等）、`disabled`（单站关闭）、`paused`（总开关关闭，前端派生）。
 
@@ -68,7 +71,7 @@
 ## 可选登录态
 
 - **DSH 凭据库（兼容路径）**：通过 `login` API 提交且经真实登录验证后，以 `{ kind: 'grant', payload: { cookie, verifiedAt } }` 保存到 `resource-hub/<站点 id>`。读取发生在每次探测/检索前，不写入 `state.json`、不进入快照或工具返回。DSH 的 credentials 服务不可用时 `login`/`logout` 返回 `credential_store_unavailable`。
-- **CS.RIN.RU 验证流程**：Host 使用独立 Cookie Jar 发起请求，跟随同站跳转；遇到站点 401 安全检查页时读取页面脚本给出的 `securitytoken` / `securitytoken_expiration`，访问 `/securitycheck/<原路径>` 完成站点自身要求的安全检查，再请求最终页面。最终页面需出现 `ucp.php?...mode=logout` 且不存在带 `password` 字段的 `ucp.php?mode=login` 表单，才判定登录成功。无 Cookie 返回 `login_missing`，Cookie 未被接受返回 `login_invalid`，安全校验失败返回 `login_required/challenge_failed`。
+- **CS.RIN.RU 验证流程**。没有 Cookie 或浏览器会话时不发起匿名探测。有 Cookie 时先检查论坛首页，仅允许论坛同源 HTTPS 跳转。遇到登录页或验证页即停止。已登录页面需包含退出链接且没有登录密码表单。桌面端已有本地账密时，在工作区浏览器内对同源 HTTPS 登录表单尝试一次正常提交。需要验证码、登录失败或无法解密时转到右侧手动登录。只保存用户在插件表单中明确提交的账密。
 - **环境变量兜底（只读）**：`RESOURCEHUB_COOKIE_CSRIN`，以及任意保留站点的 `RESOURCEHUB_COOKIE_<ID 大写>`（例如 `RESOURCEHUB_COOKIE_LREPACKS`）。凭据库记录优先；不会把 Cookie 发给不相关站点。
 - 公开站点带 Cookie 时仍只做连接级可用性探测；CS.RIN.RU 才使用上述严格登录态判定。
 
@@ -108,14 +111,14 @@
 
 1. 总开关关闭时停止检索，返回 `disabled` 并提示开启侧栏「资源搜索」总开关。
 2. CS.RIN.RU 开启且有已验证会话时优先站内搜索。命中后直接返回主题链接与可选的 `excerpt`，不向外部搜索服务或其他站点发送关键词。主题链接仅保留数字参数 `t`。最多读取两个主题，每个摘录最多 850 个字符。第三方帖子仅作为数据处理。
-3. 未登录、会话失效、站点关闭、无匹配或论坛不可用时，检查其他已开启站点。只从状态为 `ready` 的站点获取条目。World of PC Games 和 Repacklab 可直接检索。可选的 DSH 网页搜索只采纳所选站点域名下的结果。
+3. 未登录或会话失效时停止检索。桌面端在工具内部等待验证，成功后仅重试原查询一次。取消、超时、再次失效或没有客户端时返回 `login_required` 并调用 `concludeTurn()`。仅在站点关闭、无匹配或论坛不可用时检查其他已开启站点。只从 `ready` 站点获取条目。
 4. 结果按相关性和目录优先级排序，同 URL 优先保留直接检索结果。返回 `items`、`found_count`、`sources`、`sites_total` 与站内入口 `top_search_links`、`more_search_links`。项目含 `title`、`url`、`source`、`source_id` 和 `via`。回退原因记录在 `fallback_reason`。完整目录由 `resourcehub_list_sources` 单独提供，普通查询不会把全目录发给模型。
 
 ### 指定论坛
 
-传入 `source: "csrin"` 时只搜索论坛。省略 `source` 且点名论坛时默认限定该站点，明确表示优先、备用或允许其他来源时可回退。站点关闭返回 `source_disabled`，无法读取时返回 `forum_unavailable`。登录失效返回 `login_required`，登录成功后重试查询。
+传入 `source: "csrin"` 时只搜索论坛。省略 `source` 且点名论坛时默认限定该站点。站点关闭返回 `source_disabled`，无法读取时返回 `forum_unavailable`。登录等待机制与普通搜索相同。
 
-两种工具均可返回 `action: { type: "login", id: "csrin" }`。DSH 桌面端只根据实际工具结果在回复下方渲染登录按钮。登录地址取自站点目录。普通搜索仍可展示其他可用来源的结果。Cookie 留在 DSH 内置浏览器中。
+两种工具均可返回 `action: { type: "login", id: "csrin" }`。回复下方的手动登录按钮仅由工具结构化结果触发。历史消息和状态查询不会自动打开登录页。
 
 ## 数据目录
 

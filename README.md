@@ -1,8 +1,8 @@
 # ResourceHub 资源搜索
 
-在 DeepSeek Harness（DSH）里直接问「帮我找 Stardew Valley 的资源」或「哪些来源现在能用？」。ResourceHub 会优先查 CS.RIN.RU，必要时改查其他已开启的站点。需要登录时，可从回复打开桌面端右侧的内置浏览器。
+在 DeepSeek Harness（DSH）里直接问「帮我找 Stardew Valley 的资源」或「哪些来源现在能用？」。搜索时优先检查 CS.RIN.RU 登录态。需要你操作时，DSH Desktop 会打开右侧浏览器。登录后自动继续原查询。
 
-[下载 v0.5.0](https://github.com/QzxLearn/dsh-resource-hub/releases/tag/v0.5.0) · [更新记录](CHANGELOG.md) · [工具与接口](docs/API.md) · [English guide](docs/DETAIL.md) · [MIT](LICENSE)
+[下载 v0.6.0](https://github.com/QzxLearn/dsh-resource-hub/releases/tag/v0.6.0) · [更新记录](CHANGELOG.md) · [工具与接口](docs/API.md) · [English guide](docs/DETAIL.md) · [MIT](LICENSE)
 
 ## 安装
 
@@ -11,32 +11,32 @@
 ### 在 DSH 桌面端安装
 
 1. 在左侧打开 **插件 → 添加插件 → 安装第三方插件**。
-2. 将下方完整地址粘贴到「包名或地址」。这是固定版本的安装包，包含运行所需文件。
+2. 在「包名或地址」中粘贴下方固定版本地址，或填入本地安装包 `dsh-resource-hub-0.6.0.tgz` 的绝对路径。
 3. 确认来源为本仓库、包名为 `dsh-resource-hub`，按提示安装并启用。若 DSH 提示需要重启，请按提示重启。
 4. 打开左侧 **资源搜索**，开启总开关。回到任意对话，发送「列出当前已开启的资源来源」，即可检查安装结果。
 
 ```text
-https://github.com/QzxLearn/dsh-resource-hub/releases/download/v0.5.0/dsh-resource-hub-0.5.0.tgz
+https://github.com/QzxLearn/dsh-resource-hub/releases/download/v0.6.0/dsh-resource-hub-0.6.0.tgz
 ```
 
-也可以在同一个输入框使用 Git 来源 `github:QzxLearn/dsh-resource-hub#v0.5.0`。两种方式任选一种。GitHub 自动生成的 Source code 压缩包用于查看源码，安装时请选择上述 `.tgz` 文件。
+也可在同一个输入框使用 Git 来源 `github:QzxLearn/dsh-resource-hub#v0.6.0`。GitHub 自动生成的 Source code 压缩包用于查看源码，安装时请选择上述 `.tgz` 文件。
 
 ### 在 DSH Web 中安装
 
-安装到 Web 使用的 profile。下方命令以 `web` 为例，桌面端请使用上面的插件管理页。
+安装到 Web 使用的 profile。下方命令以 `web` 为例。Web 无法使用桌面端的账密管理和右侧登录流程。
 
 ```sh
-dsh plugin --profile web add https://github.com/QzxLearn/dsh-resource-hub/releases/download/v0.5.0/dsh-resource-hub-0.5.0.tgz
+dsh plugin --profile web add https://github.com/QzxLearn/dsh-resource-hub/releases/download/v0.6.0/dsh-resource-hub-0.6.0.tgz
 ```
 
-若已下载 [安装包](https://github.com/QzxLearn/dsh-resource-hub/releases/download/v0.5.0/dsh-resource-hub-0.5.0.tgz) 和 [SHA256SUMS.txt](https://github.com/QzxLearn/dsh-resource-hub/releases/download/v0.5.0/SHA256SUMS.txt)，可先在下载目录用 PowerShell 核对 SHA-256，再从本地安装。
+若已下载 [安装包](https://github.com/QzxLearn/dsh-resource-hub/releases/download/v0.6.0/dsh-resource-hub-0.6.0.tgz) 和 [SHA256SUMS.txt](https://github.com/QzxLearn/dsh-resource-hub/releases/download/v0.6.0/SHA256SUMS.txt)，可先在下载目录用 PowerShell 核对 SHA-256，再从本地安装。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ./dsh-resource-hub-0.5.0.tgz
+Get-FileHash -Algorithm SHA256 -LiteralPath ./dsh-resource-hub-0.6.0.tgz
 Get-Content -LiteralPath ./SHA256SUMS.txt
 ```
 
-两个摘要一致后，在同一目录执行 `dsh plugin --profile web add ./dsh-resource-hub-0.5.0.tgz`。若未自动载入，请重启对应的 Web 服务并刷新页面。
+两个摘要一致后，在同一目录执行 `dsh plugin --profile web add ./dsh-resource-hub-0.6.0.tgz`。若未自动载入，请重启对应的 Web 服务并刷新页面。
 
 ### 更新与卸载
 
@@ -53,19 +53,37 @@ Get-Content -LiteralPath ./SHA256SUMS.txt
 | 可以这样问 | 插件会做什么 |
 | --- | --- |
 | 帮我找 Stardew Valley 的资源，附链接和摘要 | 先查论坛，命中后返回主题链接和实际读到的内容 |
-| 只查 CS.RIN.RU 的 Stardew Valley 讨论 | 只查论坛，未登录时在回复下方提供按钮 |
+| 只查 CS.RIN.RU 的 Stardew Valley 讨论 | 只查论坛，需要登录时暂停，验证通过后自动继续 |
 | 当前开启的来源有几个能用？哪些支持直接检索？ | 分开报告可用数量和直接检索名单 |
 | 列出所有来源，按是否开启和连接状态分组 | 检查 90 个来源，包括未开启的站点，保留现有开关 |
 | 重新检查常用站点，告诉我哪些需要登录 | 强制复查 7 个常用站点并报告状态 |
 
-### 登录和备用来源
+### 跟着一次搜索完成登录
 
-1. 看到回复下方的 **登录 CS.RIN.RU** 后点击一次。右侧内置浏览器将打开登录页，按钮进入等待状态。
-2. 在论坛页面完成登录。插件会用同一浏览器会话复查身份，成功后自动隐藏按钮，聊天仍停在原对话。不要在聊天中发送账号、密码或 Cookie。
-3. 在原对话中发送「继续查询」。若登录中断，关闭未完成的登录标签后可重试。等待 15 分钟后也可重新点击。
-4. 若从「资源搜索」面板发起登录，验证后会自动返回面板。若按钮无法打开，请先进入桌面端的一个会话，确认右侧浏览器可用。
+1. 在 DSH Desktop 发出查询，留意输入框上方的进度。**会话有效**时直接查论坛，不读账密文件。
+2. **会话缺失或过期**时，本次搜索暂停。已有本地账密时，插件在当前工作区的浏览器里尝试一次正常登录。成功就继续查询。
+3. **没有账密、自动登录失败或需要验证**时，右侧打开论坛登录页，输入框上方显示本地文件位置。可直接在右侧登录，或在插件的独立表单填写账密，点 **保存并填入右侧**，再到右侧确认登录。保存即允许以后自动登录。不要把账密或 Cookie 发到对话里。
+4. **验证通过**后，原查询在同一次工具调用中继续，无需发送「继续」。等待时不调用模型，也不查其他来源。点 **取消等待**、关闭未完成的登录标签或等待 15 分钟会结束本次查询。需要时可重新发起。
 
-普通请求在论坛未登录、会话过期、站点关闭、未命中或读取失败时会自动使用其他已开启且可达的来源。明确要求只查论坛时不会切换来源。论坛命中后，插件最多提取两个主题的简短正文并移除链接中的会话参数。没有取到正文时只列标题和链接。插件不会代为下载或安装文件。
+单独询问站点状态不会启动登录。也可以从状态回复或「资源搜索」面板手动登录。没有可用的桌面登录界面时，本轮搜索会停止。
+
+普通请求仅在论坛开关关闭、无匹配或论坛不可用时使用其他已开启且可达的来源。明确要求只查论坛时不会切换来源。命中后最多提取两个主题的简短正文并移除链接中的会话参数。没有取到正文时只列标题和链接。
+
+### 查看和删除本地账密
+
+在 **资源搜索 → CS.RIN.RU → 管理本地账密** 中，可查看、更新、删除账密。点 **查看本地账密** 后可在本机看到明文，切离窗口或 20 秒后自动隐藏。请在没有共享屏幕或桌面自动化时查看。删除文件不会退出已有会话。
+
+默认文件是 `~/.dsh/resource-hub/csrin.credentials.json`。配置了 `DSH_HOME` 时使用该目录。文件只存密文，密钥由当前 DSH 桌面配置的 IndexedDB 保存。单独打开文件看不到明文。清除桌面应用数据或更换配置后，可能需要重新保存账密。
+
+已有加密文件的用户无需迁移。可在启动 DSH 前设置以下环境变量，变更后重启 DSH。
+
+| 环境变量 | 作用 |
+| --- | --- |
+| `RESOURCEHUB_CSRIN_CREDENTIALS_FILE` | 指定以 `.credentials.json` 结尾的绝对路径，建议放在仓库外。仅切换位置，不自动移动旧文件 |
+| `RESOURCEHUB_CSRIN_CREDENTIALS` | 提供原桌面配置生成的完整加密 JSON，优先于文件，插件只读。不要填写明文用户名或密码 |
+| `RESOURCEHUB_COOKIE_CSRIN` | 可选的会话 Cookie。仅在没有内置浏览器会话和 DSH 凭据库记录时使用 |
+
+优先使用加密文件。不要把凭证写入仓库、命令历史或模型提示词。使用环境变量前请考虑同一进程及子进程的读取权限。
 
 ### 如何解读结果
 
@@ -73,7 +91,7 @@ Get-Content -LiteralPath ./SHA256SUMS.txt
 | --- | --- |
 | 可获取 | 站点可达。只有开关已开启的站点才计入当前可用数量 |
 | 可直接检索 | 插件能直接读取站内结果。其他可达站点可通过站内入口或 DSH 网页搜索服务提供结果 |
-| 需登录 | 登录后重新查询。CS.RIN.RU 可以直接点击回复里的按钮 |
+| 需登录 | 搜索会自动等待登录，检查状态时也可点击回复中的登录按钮 |
 | 需验证 | 站点限制访问或要求人机验证，本次无法直接读取 |
 | 不可达 | 网络超时或服务异常，可稍后要求重新检查 |
 | 已暂停 | 总开关关闭。打开侧栏「资源搜索」恢复检查与检索 |
@@ -84,7 +102,7 @@ Get-Content -LiteralPath ./SHA256SUMS.txt
 
 | 工具 | 用途 |
 | --- | --- |
-| `resourcehub_search` | 默认优先论坛并可回退，`source: "csrin"` 限定论坛 |
+| `resourcehub_search` | 默认优先论坛，`source: "csrin"` 限定论坛。两种模式均等待登录 |
 | `resourcehub_list_sources` | 只读检查，`scope` 支持 `all`、`enabled`、`top`，`refresh: true` 可强制复查 |
 
 普通搜索不再附上全目录。完整字段与状态定义见 [API 说明](docs/API.md)。
@@ -113,7 +131,7 @@ Get-Content -LiteralPath ./SHA256SUMS.txt
 ## 数据和隐私
 
 - 站点偏好保存在 DSH 用户目录下的 `resource-hub/state.json`。探测结果保留在 Host 内存中。安装包不含本地偏好、浏览器数据或测试记录。
-- 在桌面端登录时，Cookie 由工作区的内置浏览器管理。插件仅在目标站点内复查登录并提取结果，不扫描系统浏览器，不把登录表单或原始 Cookie 发给模型。退出 DSH 后可能需要重新验证。
+- 在桌面端登录时，Cookie 由工作区的内置浏览器管理。插件不读取你在论坛输入的账密。选择保存的账密在桌面端加密，只有登录时会填入论坛表单。账密、密文、文件路径和原始 Cookie 均不进入模型工具结果。
 - 搜索词会发送给本次查询所使用的站点。论坛命中后不会再把关键词交给其他来源。回退时可能使用 DSH 配置的网页搜索服务。搜索结果与帖子摘录会进入当前对话，请按所选模型的隐私设置使用。
 - 如需了解凭据库和环境变量的兼容方式，请参阅 [API 说明](docs/API.md#可选登录态)。
 
@@ -126,6 +144,8 @@ npm test
 npm run release:pack
 ```
 
-`release:pack` 会先执行离线测试，再核对清单、版本、语言文件和打包内容，将安装包与 `SHA256SUMS.txt` 写到 `dist/`。只有更新站点目录时才需要运行 `npm run build:catalog`。
+`release:pack` 在 Git 工作区里执行离线测试、暂存内容审计和安装包校验，将安装包、`SHA256SUMS.txt` 与发布说明 `RELEASE.md` 写到 `dist/`。只有更新站点目录时才需要运行 `npm run build:catalog`。
+
+在 Codex 中发版时，仓库会使用 [resourcehub-release Skill](.agent/skills/resourcehub-release/SKILL.md)。推送指向 main 历史中对应版本提交的 `vX.Y.Z` 标签后，[GitHub Actions](.github/workflows/release.yml) 自动复查版本和凭证、运行测试、发布安装包和校验文件，随后下载两个附件逐字节核对。普通分支推送不会发布。
 
 参考 DSH 官方的[插件打包与安装](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)、[插件管理](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-plugin-manager/README.zh.md)和[插件展示元信息](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-package.zh.md#plugin-display-metadata)。

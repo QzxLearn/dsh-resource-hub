@@ -162,7 +162,7 @@ const calls = [];
 async function fakeFetch(url, options = {}) {
   calls.push({ url, method: options.method || 'GET', headers: options.headers || {}, body: options.body });
   assert.equal(url, '/resource-hub/api/sources');
-  assert.equal(options.headers['X-ResourceHub-Client'], 'dsh-ui/0.5.0');
+  assert.equal(options.headers['X-ResourceHub-Client'], 'dsh-ui/0.6.0');
   if ((options.method || 'GET') === 'GET') {
     host.checks.push(Date.now());
     return jsonResponse(host.snapshot());
@@ -189,6 +189,19 @@ async function fakeFetch(url, options = {}) {
     return jsonResponse(host.tailSnapshot(body.page));
   } else if (body.action === 'tail-status') {
     return jsonResponse(host.tailSnapshot(body.page));
+  } else if (body.action === 'sidebar-login-watch') {
+    assert.equal(body.sessionId, 'chat');
+    return new Promise((resolve) => {
+      host.prompt = (requestId) => resolve(jsonResponse({ ok: true, phase: 'checking', requestId }));
+    });
+  } else if (body.action === 'sidebar-login-cancel') {
+    host.cancelled = body.requestId;
+    return jsonResponse({ ok: true });
+  } else if (body.action === 'sidebar-account-info' || body.action === 'sidebar-account-save') {
+    if (body.record) host.record = body.record;
+    return jsonResponse({ ok: true, file: 'local/csrin.credentials.json', saved: !!host.record });
+  } else if (body.action === 'sidebar-account-read') {
+    return jsonResponse({ ok: true, record: host.record });
   } else if (body.action === 'sidebar-connect') {
     assert.equal(body.status, 'ready');
     assert.equal(body.cookie, undefined);
@@ -215,7 +228,25 @@ async function fakeFetch(url, options = {}) {
   let pageReady = false;
   let currentPanel = 'resource-hub';
   let siteChecks = 0;
-  const page = { querySelector(selector) { return pageReady && selector.includes('mode=logout'); } };
+  let submissions = 0;
+  let needsCaptcha = false;
+  const form = {
+    method: 'post', action: host.items[0].loginUrl,
+    querySelector(selector) { return selector.includes('username') ? user : selector.includes('password') ? pass : submit; },
+    requestSubmit(button) {
+      assert.equal(button, submit);
+      assert.equal(user.value, 'test-user');
+      assert.equal(pass.value, 'synthetic-password');
+      submissions++;
+      pageReady = true;
+    },
+  };
+  const user = { form, value: '' }, pass = { form, value: '' }, submit = { form, hasAttribute: () => false };
+  const page = { querySelector(selector) {
+    if (selector.startsWith('form#login')) return form;
+    if (selector.includes('captcha')) return needsCaptcha;
+    return pageReady && selector.includes('mode=logout');
+  } };
   const searchLinks = [
     './viewtopic.php?t=123&sid=redacted', './viewtopic.php?t=123',
     'https://other.invalid/forum/viewtopic.php?t=4', './viewtopic.php?t=bad',
@@ -246,10 +277,10 @@ async function fakeFetch(url, options = {}) {
   let sandbox = {
     window: { requestAnimationFrame: (cb) => setTimeout(cb, 1), __ModuleLoader__: { load(def) { captured = def; } }, dshDesktop: { browser: {} }, CSS: { escape: String } },
     document: { querySelector(selector) {
-      assert.equal(selector, '[data-sidebar-right-session="chat"] [data-sidebar-right-tab="tab1"] webview[data-sidebar-browser-frame]');
+      assert.equal(selector, '[data-sidebar-right-session="chat"] [data-sidebar-right-tab="' + tabs.at(-1).id + '"] webview[data-sidebar-browser-frame]');
       return view;
     } },
-    crypto, URL, AbortController, console, setTimeout, clearTimeout, fetch: fakeFetch,
+    crypto, URL, AbortController, console, setTimeout, clearTimeout, fetch: fakeFetch, TextEncoder, TextDecoder, btoa, atob,
   };
   vm.runInNewContext(code, sandbox);
   const client = captured.factory((name) => {
@@ -466,6 +497,76 @@ async function fakeFetch(url, options = {}) {
   assert.equal(host.tailRequests.length, requestsAfterPage2, 'reopening keeps loaded page cache without refetch');
   assert(textOf(tree).includes('Tail Site 1'), 'cached long-tail rows reappear immediately');
 
-  console.log('client smoke OK: Host-backed load, live probing/polling, source toggles, refresh, pause, DSH sidebar verification and automatic return, lazy paginated long-tail cache, sidebar badge');
+  // Exercise the live dock separately from the completed turn and panel.
+  hookSlots.length = 0;
+  let storedKey;
+  sandbox.indexedDB = { open() {
+    const open = { result: { close() {}, transaction() {
+      const tx = { objectStore: () => ({
+        get() {
+          const read = { result: storedKey };
+          queueMicrotask(() => { read.onsuccess(); tx.oncomplete(); });
+          return read;
+        },
+        add(key) { storedKey = key; },
+      }) };
+      return tx;
+    } } };
+    queueMicrotask(() => open.onsuccess());
+    return open;
+  } };
+  const dockSlot = reg['conversation.input.dock'];
+  const dock = () => render(() => dockSlot.renderFn(dockSlot.opts.inject('chat')));
+  view.getURL = () => host.items[0].loginUrl;
+  currentPanel = null;
+  pageReady = false;
+  host.connected = false;
+  dock();
+  host.prompt('first');
+  await tick();
+  const first = dock();
+  assert(textOf(first).includes('forumPaused'));
+  assert(textOf(first).includes('local/csrin.credentials.json'));
+  assert.equal(tabs.length, 2, 'no saved login opens the sidebar automatically');
+  const edit = find(first, (node) => node.type === 'form')[0];
+  const fields = { username: { value: 'test-user' }, password: { value: 'synthetic-password' } };
+  edit.props.onSubmit({ currentTarget: { elements: fields }, preventDefault() {}, stopPropagation() {} });
+  await wait(70);
+  assert.equal(storedKey.extractable, false);
+  assert.equal(storedKey.algorithm.name, 'AES-GCM');
+  assert.equal(pass.value, 'synthetic-password');
+  assert.equal(submissions, 0, 'manual setup only fills the form');
+  assert(!JSON.stringify(calls).match(/test-user|synthetic-password/));
+  assert(!textOf(dock()).includes('synthetic-password'));
+  find(dock(), (n) => n.type === 'button' && textOf(n).includes('cancelLogin'))[0].props.onClick();
+  await wait(980);
+  assert.equal(host.cancelled, 'first');
+
+  services.workspaces = { list: { getSnapshot: () => ({ phase: 'ready', items: [] }) } };
+  sandbox.window.dshDesktop.browser = {
+    acquire: async () => ({ partition: 'approved', lease: 'allowed' }), release: async () => {},
+  };
+  sandbox.document.createElement = () => ({
+    ...view, setAttribute() {}, remove() {}, loadURL: async () => {},
+    addEventListener(_, ready) { this.ready = ready; },
+  });
+  sandbox.document.body = { append: (guest) => guest.ready() };
+  user.value = pass.value = '';
+  host.prompt('saved');
+  await wait(550);
+  assert.equal(submissions, 1);
+  assert.equal(tabs.length, 2, 'saved login succeeds without another visible tab');
+  assert.equal(host.posts.filter((p) => p.action === 'sidebar-connect').at(-1).requestId, 'saved');
+  pageReady = false;
+  needsCaptcha = true;
+  user.value = pass.value = '';
+  host.prompt('manual');
+  await wait(80);
+  assert.equal(submissions, 1, 'captcha prevents automatic submission');
+  assert.equal(tabs.length, 3);
+  assert(textOf(dock()).includes('loginTryManual'));
+  assert(textOf(dock()).includes('local/csrin.credentials.json'));
+  assert(!JSON.stringify(calls).match(/test-user|synthetic-password/));
+  console.log('client smoke OK: sources, desktop login dock, encrypted save, automatic sign-in and manual challenge');
   process.exit(0);
 })().catch((error) => { console.error(error); process.exit(1); });

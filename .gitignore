@@ -17,6 +17,9 @@ cookie*.txt
 *.har
 *.local.json
 cookies*.json
+*.credentials.json
+*.credentials.json.*.tmp
+/exports/
 /browser-cookies.js
 /scripts/browser-cookie-helper.ps1
 
