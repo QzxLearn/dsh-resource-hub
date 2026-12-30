@@ -21,6 +21,6 @@ description: 在 QzxLearn/dsh-resource-hub 发版、创建 GitHub Release、推�
 
 ## 发布和复核
 
-1. 确认用户已要求发布，创建与 package.json 对应的附注标签 `vX.Y.Z`，用 `git push --atomic origin HEAD:refs/heads/main refs/tags/vX.Y.Z` 一起推送。不要强推或移动已发布标签。普通分支推送不触发发版。
+1. 确认用户已要求发布。先用 `git push origin HEAD:refs/heads/main` 推送提交，核实远端 main 和发布工作流后创建与 package.json 对应的附注标签 `vX.Y.Z`，再用 `git push origin refs/tags/vX.Y.Z` 推送标签。不要强推或移动已发布标签。普通分支推送不触发发版。
 2. 版本标签触发 .github/workflows/release.yml。等待对应提交的工作流结束。查看 GitHub Release 的目标、发布状态和两个附件。下载 .tgz 和 SHA256SUMS.txt 到单独的临时目录，重新计算 SHA-256，核对文件名、远端摘要与本地包。GitHub 自动生成的源码压缩包不参与核对。
-3. 请求超时先读取远端状态。已有运行中的工作流、草稿或正式 Release 时，避免重复创建。仅当确认发布尚未发生且失败原因已解决时重试。若流程失败，说明失败步骤与本地、远端各自完成的部分。完成后报告版本、提交、Release 和安装包链接及校验结果。
+3. 请求超时先读取远端状态。已有运行中的工作流、草稿或正式 Release 时，避免重复创建。若确认标签存在且没有触发运行，可从 main 手动触发 release.yml 一次，输入 tag 为原标签，工作流会检出相应提交。若流程失败，说明失败步骤与本地、远端各自完成的部分。完成后报告版本、提交、Release 和安装包链接及校验结果。
